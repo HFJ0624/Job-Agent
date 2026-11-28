@@ -118,4 +118,28 @@ public class VolcengineAsrProperties {
      * 网络超时时间。
      */
     private Integer timeoutSeconds = 30;
+
+    /**
+     * 双向流式识别配置（v3 sauc）。开启后实时面试走流式，失败自动回退整段识别。
+     */
+    private Realtime realtime = new Realtime();
+
+    /** 流式识别参数。 */
+    @Data
+    public static class Realtime {
+        /** 是否启用流式（配合 mode=STREAM_SAUC）。 */
+        private boolean enabled = false;
+        /** 流式 WebSocket 地址。 */
+        private String endpoint = "wss://openspeech.bytedance.com/api/v3/sauc/bigmodel_async";
+        /** 2.0 小时版：volc.seedasr.sauc.duration；并发版 concurrent。 */
+        private String resourceId = "volc.seedasr.sauc.duration";
+        /** 模型名，固定 bigmodel。 */
+        private String modelName = "bigmodel";
+        /** 采样率。 */
+        private int sampleRate = 16000;
+        private int bits = 16;
+        private int channel = 1;
+        /** 二遍识别：分句更准。 */
+        private boolean enableNonstream = true;
+    }
 }

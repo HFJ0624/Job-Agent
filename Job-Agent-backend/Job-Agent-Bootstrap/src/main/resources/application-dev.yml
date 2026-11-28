@@ -44,6 +44,32 @@ job:
     # 工作流调度器轮询间隔（毫秒）。原为硬编码 1 小时，现改为可配置；默认 5 秒。
     poll-interval-ms: 5000
 
+  interview:
+    realtime:
+      enabled: true
+      # 单题回答上限，超时自动进入下一题
+      max-answer-seconds: 180
+      # 静音多久判定"说完了"（前端也用这个值）
+      silence-ms: 1200
+      # 同一题最多追问次数
+      max-follow-ups: 2
+      # 批量评分并发度
+      scoring-concurrency: 3
+      # 面试官音色（火山）
+      tts-voice-type: BV700_streaming
+
+  tts:
+    volcengine:
+      enabled: true
+      # 新版 TTS2.0：填 api-key 即走 v3；留空则回退旧版 appid/token
+      api-key: ${VOLC_TTS_API_KEY:}
+      resource-id: seed-tts-2.0
+      v3-endpoint: https://openspeech.bytedance.com/api/v3/tts/unidirectional
+      endpoint: https://openspeech.bytedance.com/api/v1/tts
+      app-id: ${VOLC_TTS_APP_ID:}
+      token: ${VOLC_TTS_TOKEN:}
+      cluster: volcano_tts
+
 # MyBatis-Plus配置
 mybatis-plus:
   # 自定义SQL的mapper.xml文件路径（如果有）
