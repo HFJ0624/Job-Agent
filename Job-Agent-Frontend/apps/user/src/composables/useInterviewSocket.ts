@@ -61,8 +61,19 @@ export function useInterviewSocket() {
     maxAnswerSeconds = info.maxAnswerSeconds;
 
     return new Promise<void>((resolve, reject) => {
+      let settled = false;
       ws = new WebSocket(wsUrl(info.path, info.token, info.sessionId));
+      // 8 秒内没握手成功就当作失败，避免页面一直"连接中"
+      const timer = window.setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          error.value = "连接超时：请确认后端已启动、WebSocket 未被代理拦截";
+          reject(new Error(error.value));
+        }
+      }, 8000);
       ws.onopen = () => {
+        settled = true;
+        clearTimeout(timer);
         connected.value = true;
         resolve();
       };
@@ -70,7 +81,14 @@ export function useInterviewSocket() {
         error.value = "连接失败，请刷新页面重试";
         reject(new Error(error.value));
       };
-      ws.onclose = () => {
+      ws.onclose = event => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          error.value = `连接被拒绝（code=${event.code}）：可能是登录态失效或该会话不属于当前用户`;
+          reject(new Error(error.value));
+          return;
+        }
         connected.value = false;
         stopRecording();
         stopAudio();

@@ -2,10 +2,11 @@
 import { computed, onMounted, ref } from "vue";
 import { ElMessage } from "element-plus";
 import { listResumes } from "../api/resume";
+import { pageFrontPositions } from "../api/job";
 import { startRealtimeInterview } from "../api/interviewRealtime";
 import { useInterviewSocket } from "../composables/useInterviewSocket";
 import InterviewAvatar from "../components/InterviewAvatar.vue";
-import type { ResumeInfo } from "../api/types";
+import type { PositionInfo, ResumeInfo } from "../api/types";
 
 /**
  * 功能: AI 模拟面试（实时语音版）。
@@ -16,11 +17,14 @@ import type { ResumeInfo } from "../api/types";
 
 const resumes = ref<ResumeInfo[]>([]);
 const resumeId = ref<string>("");
+const jobs = ref<PositionInfo[]>([]);
+const jobId = ref<string>("");
 const questionCount = ref(8);
 const starting = ref(false);
 const started = ref(false);
 const sessionId = ref<number | null>(null);
 const textAnswer = ref("");
+const startError = ref("");
 const showReport = ref(false);
 
 const {
@@ -101,20 +105,35 @@ onMounted(async () => {
     if (resumes.value.length) {
       resumeId.value = resumes.value[0].id;
     }
+    // 面试必须绑定一个已发布岗位：后端要按 JD 出题
+    const page = await pageFrontPositions({ pageNo: 1, pageSize: 50 });
+    jobs.value = page.records ?? [];
+    if (jobs.value.length) {
+      jobId.value = jobs.value[0].id;
+    }
   } catch {
-    // 未登录或无简历时保持为空，页面会提示
+    // 未登录或无数据时保持为空，页面会提示
   }
 });
 
 async function begin() {
+  startError.value = "";
   if (!resumeId.value) {
     ElMessage.warning("先选择一份简历");
     return;
+  }
+  if (!jobId.value) {
+    ElMessage.warning("先选择一个目标岗位（后端要按 JD 出题）");
+    return;
+  }
+  if (questionCount.value < 3) {
+    questionCount.value = 3;
   }
   starting.value = true;
   try {
     const session = await startRealtimeInterview({
       resumeId: resumeId.value,
+      jobId: jobId.value,
       questionCount: questionCount.value
     });
     sessionId.value = session.id;
@@ -123,7 +142,9 @@ async function begin() {
     started.value = true;
     ElMessage.success("面试开始，面试官马上提问");
   } catch (exception) {
-    ElMessage.error(exception instanceof Error ? exception.message : "开始面试失败");
+    const message = exception instanceof Error ? exception.message : "开始面试失败";
+    startError.value = message;
+    ElMessage.error(message);
   } finally {
     starting.value = false;
   }
@@ -178,12 +199,26 @@ function openReport() {
             />
           </el-select>
         </el-form-item>
+        <el-form-item label="目标岗位">
+          <el-select v-model="jobId" filterable placeholder="选择要面试的岗位" style="width: 100%">
+            <el-option
+              v-for="item in jobs"
+              :key="item.id"
+              :label="`${item.jobTitle}${item.companyName ? ' · ' + item.companyName : ''}`"
+              :value="item.id"
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item label="题目数量">
           <el-input-number v-model="questionCount" :min="3" :max="15" />
         </el-form-item>
       </el-form>
-      <el-button type="primary" size="large" :loading="starting" @click="begin">开始面试</el-button>
+      <el-alert v-if="startError" :title="startError" type="error" show-icon :closable="false" class="start-alert" />
+      <el-button type="primary" size="large" :loading="starting" @click="begin">
+        {{ starting ? "正在生成面试题（约 10–20 秒）…" : "开始面试" }}
+      </el-button>
       <p v-if="!resumes.length" class="hint">还没有简历，先去「简历」页上传一份。</p>
+      <p v-if="resumes.length && !jobs.length" class="hint">还没有可选岗位，先去「职位」页浏览岗位后再来面试。</p>
     </section>
 
     <!-- 面试中 -->
@@ -324,6 +359,10 @@ function openReport() {
 
 .start-form {
   margin: 16px 0;
+}
+
+.start-alert {
+  margin-bottom: 12px;
 }
 
 .hint {
