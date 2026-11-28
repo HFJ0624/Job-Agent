@@ -55,6 +55,12 @@ public class InterviewVoiceWsHandler extends TextWebSocketHandler {
                     upstream.mute();
                 }
             }
+            case "greet" -> {
+                RealtimeVoiceClient.Session upstream = sessions.get(session.getId());
+                if (upstream != null) {
+                    upstream.greet();
+                }
+            }
             case "unmute" -> {
                 RealtimeVoiceClient.Session upstream = sessions.get(session.getId());
                 if (upstream != null) {

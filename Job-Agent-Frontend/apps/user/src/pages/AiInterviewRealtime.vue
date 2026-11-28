@@ -18,7 +18,7 @@ const resumeId = ref("");
 const starting = ref(false);
 const started = ref(false);
 
-const { connected, state, level, transcript, lastEvent, eventLog, error, micOn, start, stopMic, resumeMic, interrupt, end } =
+const { connected, state, level, transcript, lastEvent, eventLog, error, micOn, start, stopMic, resumeMic, greet, interrupt, end } =
   useVoiceInterview();
 
 const avatarState = computed<"idle" | "speaking" | "listening" | "thinking">(() => {
@@ -112,6 +112,7 @@ function finish() {
       <div class="controls">
         <el-button v-if="micOn" @click="stopMic">暂停说话</el-button>
         <el-button v-else type="primary" @click="resumeMic">继续说话</el-button>
+        <el-button @click="greet">让面试官开口</el-button>
         <el-button type="warning" plain @click="interrupt">打断</el-button>
         <el-button type="danger" plain @click="finish">结束面试</el-button>
       </div>

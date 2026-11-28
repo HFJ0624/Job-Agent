@@ -118,6 +118,11 @@ public class RealtimeVoiceClient {
             }
         }
 
+        /** 供外部重试：再让面试官开口一次。 */
+        public void greet() {
+            sendGreeting();
+        }
+
         /** 触发开场白：让面试官先请候选人自我介绍。 */
         private void sendGreeting() {
             Map<String, Object> response = new LinkedHashMap<>();
@@ -153,7 +158,10 @@ public class RealtimeVoiceClient {
         private void sendJson(Map<String, Object> event) {
             try {
                 if (webSocket != null) {
-                    webSocket.sendText(objectMapper.writeValueAsString(event), true);
+                    String payload = objectMapper.writeValueAsString(event);
+                    InterviewLog.event(null, "voice_send", "type", event.get("type"),
+                            "bytes", payload.length());
+                    webSocket.sendText(payload, true);
                 }
             } catch (Exception exception) {
                 InterviewLog.error(null, "voice_send_failed", exception, "type", event.get("type"));
@@ -203,7 +211,10 @@ public class RealtimeVoiceClient {
                     offset += length;
                 }
                 buffers.clear();
-                onEvent.accept(new String(merged));
+                InterviewLog.event(null, "voice_binary_down", "bytes", merged.length);
+                // 二进制帧多为 PCM 音频：编码成 base64 + 统一事件，交给前端播放
+                String base64 = Base64.getEncoder().encodeToString(merged);
+                onEvent.accept("{\"type\":\"response.audio.binary\",\"audio\":\"" + base64 + "\"}");
             }
             return null;
         }

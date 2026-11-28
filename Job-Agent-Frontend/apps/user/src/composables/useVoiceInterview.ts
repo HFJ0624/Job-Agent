@@ -59,7 +59,19 @@ export function useVoiceInterview() {
         state.value = "talking";
         resolve();
       };
-      ws.onmessage = event => handleEvent(JSON.parse(event.data) as WsEvent);
+      ws.binaryType = "arraybuffer";
+      ws.onmessage = event => {
+        // 二进制帧：直接按 PCM16/24k 播放（部分版本音频走 binary）
+        if (event.data instanceof ArrayBuffer) {
+          playPcmBytes(new Uint8Array(event.data));
+          return;
+        }
+        try {
+          handleEvent(JSON.parse(event.data as string) as WsEvent);
+        } catch {
+          // 非 JSON 帧忽略，避免整场中断
+        }
+      };
       ws.onerror = () => {
         if (!settled) {
           settled = true;
@@ -144,13 +156,22 @@ export function useVoiceInterview() {
     ws.send(JSON.stringify({ type: "audio", audio: btoa(binary) }));
   }
 
-  /** 播放 PCM s16le 24k。 */
+  /** 播放 base64 PCM s16le 24k。 */
   function playPcm(base64: string) {
     try {
-      if (!playCtx) playCtx = new AudioContext({ sampleRate: 24000 });
       const binary = atob(base64);
       const bytes = new Uint8Array(binary.length);
       for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      playPcmBytes(bytes);
+    } catch {
+      // 格式不符时忽略
+    }
+  }
+
+  /** 播放裸 PCM 字节。 */
+  function playPcmBytes(bytes: Uint8Array) {
+    try {
+      if (!playCtx) playCtx = new AudioContext({ sampleRate: 24000 });
       const pcm = new Int16Array(bytes.buffer);
       const buffer = playCtx.createBuffer(1, pcm.length, 24000);
       const channel = buffer.getChannelData(0);
@@ -198,6 +219,11 @@ export function useVoiceInterview() {
   }
 
   /** 打断模型说话。 */
+  /** 手动让面试官开口（开场事件被忽略时重试）。 */
+  function greet() {
+    ws?.send(JSON.stringify({ type: "greet" }));
+  }
+
   function interrupt() {
     playQueue.length = 0;
     playing = false;
@@ -222,5 +248,5 @@ export function useVoiceInterview() {
 
   onBeforeUnmount(end);
 
-  return { connected, state, level, transcript, lastEvent, eventLog, error, micOn, start, stopMic, resumeMic, interrupt, end };
+  return { connected, state, level, transcript, lastEvent, eventLog, error, micOn, start, stopMic, resumeMic, greet, interrupt, end };
 }
