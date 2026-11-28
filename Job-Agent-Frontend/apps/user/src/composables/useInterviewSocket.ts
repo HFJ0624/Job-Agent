@@ -26,6 +26,8 @@ export function useInterviewSocket() {
   const report = ref<Record<string, any> | null>(null);
   const error = ref("");
   const recording = ref(false);
+  /** 麦克风音量 0-100，驱动头像动效。 */
+  const level = ref(0);
   const speaking = ref(false);
   const scoreProgress = ref({ done: 0, total: 0 });
   const transcript = ref<{ question: string; answer: string }[]>([]);
@@ -202,6 +204,7 @@ export function useInterviewSocket() {
       analyser.getByteFrequencyData(buffer);
       const average = buffer.reduce((sum, value) => sum + value, 0) / buffer.length;
       const now = Date.now();
+      level.value = Math.min(100, Math.round((average / 255) * 300));
       if (average > 18) {
         heardVoice = true;
         lastVoiceAt = now;
@@ -230,6 +233,7 @@ export function useInterviewSocket() {
     audioContext?.close().catch(() => undefined);
     audioContext = null;
     recording.value = false;
+    level.value = 0;
   }
 
   /** 文字作答（麦克风不可用时的降级）。 */
@@ -298,6 +302,7 @@ export function useInterviewSocket() {
     report,
     error,
     recording,
+    level,
     speaking,
     scoreProgress,
     transcript,

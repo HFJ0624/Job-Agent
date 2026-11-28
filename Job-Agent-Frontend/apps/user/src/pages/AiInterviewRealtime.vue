@@ -4,6 +4,7 @@ import { ElMessage } from "element-plus";
 import { listResumes } from "../api/resume";
 import { startRealtimeInterview } from "../api/interviewRealtime";
 import { useInterviewSocket } from "../composables/useInterviewSocket";
+import InterviewAvatar from "../components/InterviewAvatar.vue";
 import type { ResumeInfo } from "../api/types";
 
 /**
@@ -33,6 +34,7 @@ const {
   report,
   error,
   recording,
+  level,
   speaking,
   scoreProgress,
   transcript,
@@ -57,6 +59,14 @@ const stageLabels: Record<string, string> = {
 };
 
 const stageList = ["INTRO", "PROJECT", "INTERNSHIP", "FUNDAMENTAL", "CLOSING"];
+
+/** 头像状态：录音=聆听，TTS=说话，思考=thinking，其余 idle。 */
+const avatarState = computed<"idle" | "speaking" | "listening" | "thinking">(() => {
+  if (uiState.value === "THINKING" || uiState.value === "SCORING") return "thinking";
+  if (recording.value) return "listening";
+  if (speaking.value) return "speaking";
+  return "idle";
+});
 
 const currentStageIndex = computed(() => {
   const key = stage.value === "TECH" ? "FUNDAMENTAL" : stage.value;
@@ -193,6 +203,8 @@ function openReport() {
         <span>第 {{ index }} / {{ total }} 题</span>
         <el-progress :percentage="progressPercent" :show-text="false" :stroke-width="6" />
       </div>
+
+      <InterviewAvatar :state="avatarState" :level="level" />
 
       <article class="question-card">
         <div class="question-meta">
@@ -365,7 +377,8 @@ function openReport() {
 
 .question-meta {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 12px;
   align-items: center;
   margin-bottom: 12px;
 }
@@ -376,7 +389,8 @@ function openReport() {
 }
 
 .question-text {
-  font-size: 22px;
+  font-size: 24px;
+  text-align: center;
   line-height: 1.6;
   margin: 0 0 12px;
   color: #111827;
