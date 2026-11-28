@@ -109,8 +109,11 @@ public class VolcanoStreamingAsrClient {
                         .connectTimeout(Duration.ofSeconds(5))
                         .buildAsync(URI.create(properties.getRealtime().getEndpoint()), this)
                         .join();
+                InterviewLog.event(null, "asr_connected", "endpoint", properties.getRealtime().getEndpoint(),
+                        "resourceId", properties.getRealtime().getResourceId());
                 sendFullRequest();
             } catch (Exception exception) {
+                InterviewLog.error(null, "asr_connect_failed", exception);
                 listener.onError("ASR 连接失败：" + exception.getMessage());
             }
         }

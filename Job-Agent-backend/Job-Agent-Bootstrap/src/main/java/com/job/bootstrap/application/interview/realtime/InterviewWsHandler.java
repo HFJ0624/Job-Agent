@@ -52,6 +52,7 @@ public class InterviewWsHandler extends TextWebSocketHandler {
         state.setUserId(userId);
         state.setSessionId(sessionId);
         states.put(session.getId(), state);
+        InterviewLog.event(sessionId, "ws_connected", "userId", userId);
         send(session, Map.of("type", InterviewProtocol.S_READY, "sessionId", sessionId));
     }
 
@@ -91,12 +92,14 @@ public class InterviewWsHandler extends TextWebSocketHandler {
         state.setCurrentQuestion(started.getCurrentQuestion());
         state.setIndex(started.getIndex());
         state.setFinished(started.isFinished());
+        InterviewLog.event(state.getSessionId(), "interview_started", "questions", state.getQuestions().size());
         sendQuestion(session, state);
         speak(session, state.getCurrentQuestion());
     }
 
     /** 打开流式 ASR 会话（不可用时前端会走整段识别）。 */
     private void onAudioStart(WebSocketSession session, InterviewSessionState state) throws Exception {
+        InterviewLog.event(state.getSessionId(), "audio_start", "streaming", streamingAsrClient.isAvailable());
         if (!streamingAsrClient.isAvailable()) {
             send(session, Map.of("type", InterviewProtocol.S_STATE, "state", InterviewProtocol.STATE_WAITING,
                     "streaming", false));
@@ -163,6 +166,12 @@ public class InterviewWsHandler extends TextWebSocketHandler {
                 send(session, Map.of("type", InterviewProtocol.S_ASR, "text", text, "final", true));
             }
         }
+        InterviewLog.event(state.getSessionId(), "asr_result", "chars", text.length(),
+                "preview", text.length() > 30 ? text.substring(0, 30) : text);
+        if (text.isBlank()) {
+            sendQuietly(session, Map.of("type", InterviewProtocol.S_ERROR,
+                    "message", "没有识别到语音：请靠近麦克风再说一次，或直接用文字作答"));
+        }
         onAnswer(session, state, text);
     }
 
@@ -181,6 +190,7 @@ public class InterviewWsHandler extends TextWebSocketHandler {
             return;
         }
         sendState(session, InterviewProtocol.STATE_SCORING);
+        InterviewLog.event(state.getSessionId(), "scoring_started", "answers", state.getAsked().size());
         InterviewBatchScoringService.Summary summary = scoringService.score(
                 state.getSessionId(), state.getUserId(),
                 (done, total) -> sendQuietly(session, Map.of("type", InterviewProtocol.S_SCORE_PROGRESS,
@@ -192,6 +202,7 @@ public class InterviewWsHandler extends TextWebSocketHandler {
         report.put("worst", summary.worst);
         report.put("items", summary.items);
         send(session, Map.of("type", InterviewProtocol.S_REPORT, "report", report));
+        InterviewLog.event(state.getSessionId(), "scoring_done", "average", summary.average);
         state.setFinished(true);
     }
 
@@ -213,16 +224,19 @@ public class InterviewWsHandler extends TextWebSocketHandler {
             return;
         }
         int seq = 0;
+        int failed = 0;
         for (String sentence : text.split("(?<=[。！？；!?;])")) {
             if (sentence.isBlank()) {
                 continue;
             }
             String audio = ttsClient.synthesize(sentence.trim());
             if (audio == null) {
+                failed++;
                 continue;
             }
             send(session, Map.of("type", InterviewProtocol.S_TTS, "seq", ++seq, "audio", audio, "final", false));
         }
+        InterviewLog.event(null, "tts_done", "sentences", seq, "failed", failed);
         send(session, Map.of("type", InterviewProtocol.S_TTS, "seq", seq + 1, "audio", "", "final", true));
     }
 

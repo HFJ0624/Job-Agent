@@ -28,10 +28,16 @@ public class InterviewQuestionPlanner {
                     InterviewSessionState.QuestionItem item = new InterviewSessionState.QuestionItem();
                     item.setId(question.getId());
                     item.setType(question.getQuestionType());
-                    item.setContent(question.getQuestionContent());
+                    // 题库里可能带 "134. " 这类序号，读出来很别扭，展示前去掉
+                    item.setContent(stripIndex(question.getQuestionContent()));
                     return item;
                 })
                 .toList();
+    }
+
+    /** 去掉题目前的数字序号，如 "134. "、"12、"、"7) "。 */
+    private String stripIndex(String content) {
+        return content == null ? "" : content.replaceFirst("^\\s*\\d{1,3}\\s*[.、)）]\\s*", "");
     }
 
     /** 题目类型 → 阶段。 */

@@ -56,7 +56,8 @@ job:
       # 批量评分并发度
       scoring-concurrency: 3
       # 面试官音色（火山）
-      tts-voice-type: BV700_streaming
+      # 2.0 音色（BV700 是 1.0，配 seed-tts-2.0 会报 resource mismatch）
+      tts-voice-type: zh_female_vv_uranus_bigtts
 
   tts:
     volcengine:

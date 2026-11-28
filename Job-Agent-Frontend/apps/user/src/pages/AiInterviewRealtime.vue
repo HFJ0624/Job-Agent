@@ -256,6 +256,8 @@ function openReport() {
           <span>{{ recording ? "点击结束回答" : "点击开始回答" }}</span>
         </button>
         <div class="mic-actions">
+          <!-- 用户明确结束本轮：立即提交刚录的音频 -->
+          <el-button v-if="recording" type="primary" plain @click="stopRecording">我说完了</el-button>
           <el-button text @click="repeat">重听题目</el-button>
           <el-button v-if="speaking" text type="warning" @click="startRecording">打断并回答</el-button>
           <el-button text type="danger" @click="endInterview">结束面试</el-button>

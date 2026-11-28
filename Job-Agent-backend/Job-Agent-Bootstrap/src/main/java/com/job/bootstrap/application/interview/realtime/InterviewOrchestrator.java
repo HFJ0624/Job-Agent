@@ -54,6 +54,11 @@ public class InterviewOrchestrator {
             // 没听清：同一题重问一次，不消耗追问次数
             return "我没有听清，可以再说一遍吗？";
         }
+        // 用户明确说"说完了/下一题"：不再让模型判断，直接进入下一题
+        if (isEndMarker(answer)) {
+            advanceTo(state, state.getIndex() + 1);
+            return state.getCurrentQuestion();
+        }
 
         String action = decide(state, answer);
         switch (action) {
@@ -110,6 +115,12 @@ public class InterviewOrchestrator {
             log.warn("面试官决策失败，退化为下一题：{}", exception.getMessage());
             return state.getIndex() + 1 >= state.getQuestions().size() ? "END" : "NEXT_QUESTION";
         }
+    }
+
+    /** 判断是否是"我说完了"这类结束语（去掉标记后几乎没有实质内容）。 */
+    private boolean isEndMarker(String answer) {
+        String cleaned = answer.replaceAll("说完了|回答完毕|回答完了|下一题|结束回答|可以了", "").trim();
+        return cleaned.length() <= 2;
     }
 
     private String stageGoal(String stage) {

@@ -2,6 +2,7 @@ package com.job.bootstrap.application.interview.realtime.client;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.job.bootstrap.application.interview.realtime.InterviewLog;
 import com.job.bootstrap.application.interview.realtime.VolcanoTtsProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -41,6 +42,11 @@ public class VolcanoTtsClient {
      */
     public String synthesize(String text) {
         if (!properties.isEnabled() || text == null || text.isBlank()) {
+            return null;
+        }
+        // 方舟 Key（ark- 开头）不能用于豆包语音，提前拦住并给出明确原因
+        if (properties.getApiKey() != null && properties.getApiKey().startsWith("ark-")) {
+            InterviewLog.warn(null, "tts_key_invalid", "reason", "ark_key_not_supported_for_speech");
             return null;
         }
         // 新版 TTS2.0：有 apiKey 就走 v3（X-Api-Key），否则走旧版 v1（appid/token）
@@ -117,7 +123,9 @@ public class VolcanoTtsClient {
 
             HttpResponse<byte[]> response = httpClient.send(httpRequest, HttpResponse.BodyHandlers.ofByteArray());
             if (response.statusCode() != 200) {
-                log.warn("TTS v3 失败 status={}", response.statusCode());
+                String bodyPreview = new String(response.body());
+                InterviewLog.warn(null, "tts_http_failed", "status", response.statusCode(),
+                        "body", bodyPreview.substring(0, Math.min(200, bodyPreview.length())));
                 return null;
             }
             String textBody = new String(response.body());
@@ -133,7 +141,7 @@ public class VolcanoTtsClient {
             }
             return null;
         } catch (Exception exception) {
-            log.warn("TTS v3 异常，降级纯文字：{}", exception.getMessage());
+            InterviewLog.error(null, "tts_v3_exception", exception);
             return null;
         }
     }

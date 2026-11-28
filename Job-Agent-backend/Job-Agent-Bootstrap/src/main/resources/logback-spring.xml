@@ -65,6 +65,18 @@
     </appender>
 
     <!-- SQL 单独文件（默认 OFF；排查时 SQL_LOG_LEVEL=DEBUG） -->
+    <!-- 面试链路：按 session 过滤，排查"没读题/没识别"只看这一个文件 -->
+    <appender name="INTERVIEW_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>logs/interview.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>logs/interview.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>7</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %X{interviewSessionId} %msg%n</pattern>
+        </encoder>
+    </appender>
+
     <appender name="SQL_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
         <file>${LOG_PATH}/sql.log</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
@@ -112,7 +124,12 @@
           2) SQL_LOG_LEVEL=DEBUG（默认 OFF 不打印）。
           只写文件，不刷控制台。
         -->
-        <logger name="com.job.bootstrap.infrastructure.persistence" level="${SQL_LOG_LEVEL:-DEBUG}" additivity="false">
+        <logger name="INTERVIEW" level="DEBUG" additivity="false">
+        <appender-ref ref="INTERVIEW_FILE"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <logger name="com.job.bootstrap.infrastructure.persistence" level="${SQL_LOG_LEVEL:-DEBUG}" additivity="false">
         <appender-ref ref="SQL_FILE"/>
     </logger>
     <!-- AI 自有 Mapper（com.job.agent.persistence.mapper）同样输出 SQL -->
