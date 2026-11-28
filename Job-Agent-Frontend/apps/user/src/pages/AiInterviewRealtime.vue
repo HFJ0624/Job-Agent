@@ -18,7 +18,7 @@ const resumeId = ref("");
 const starting = ref(false);
 const started = ref(false);
 
-const { connected, state, level, transcript, lastEvent, error, micOn, start, stopMic, resumeMic, interrupt, end } =
+const { connected, state, level, transcript, lastEvent, eventLog, error, micOn, start, stopMic, resumeMic, interrupt, end } =
   useVoiceInterview();
 
 const avatarState = computed<"idle" | "speaking" | "listening" | "thinking">(() => {
@@ -32,7 +32,7 @@ const statusText = computed(() => {
   if (!connected.value) return "未连接";
   if (state.value === "speaking") return "面试官正在说";
   if (micOn.value) return "正在听你说";
-  return "已暂停";
+  return "麦克风未开启，点「继续说话」";
 });
 
 onMounted(async () => {
@@ -117,6 +117,7 @@ function finish() {
       </div>
 
       <p class="debug">连接：{{ connected ? "已建立" : "已断开" }} · 最近事件：{{ lastEvent || "无" }}</p>
+      <p class="debug">事件轨迹：{{ eventLog.join(" → ") || "无" }}</p>
     </section>
   </div>
 </template>

@@ -54,6 +54,8 @@ public class RealtimeVoiceClient {
         private final Consumer<String> onEvent;
         private final List<ByteBuffer> buffers = new ArrayList<>();
         private WebSocket webSocket;
+        /** 开场只触发一次，避免重复打招呼。 */
+        private boolean greetingSent = false;
 
         Session(String instructions, Consumer<String> onEvent) {
             this.instructions = instructions;
@@ -116,6 +118,17 @@ public class RealtimeVoiceClient {
             }
         }
 
+        /** 触发开场白：让面试官先请候选人自我介绍。 */
+        private void sendGreeting() {
+            Map<String, Object> response = new LinkedHashMap<>();
+            response.put("instructions", "现在开始面试：请先请候选人做一个简短的自我介绍，然后等待对方回答。");
+            Map<String, Object> event = new LinkedHashMap<>();
+            event.put("type", "response.create");
+            event.put("response", response);
+            sendJson(event);
+            InterviewLog.event(null, "voice_greeting_triggered");
+        }
+
         private Map<String, Object> sessionCreate() {
             Map<String, Object> inputFormat = Map.of("type", properties.getInputFormat(),
                     "rate", properties.getInputRate());
@@ -158,6 +171,11 @@ public class RealtimeVoiceClient {
                 try {
                     JsonNode json = objectMapper.readTree(text);
                     String type = json.path("type").asText("");
+                    // 会话建立后模型默认不会主动开口，需要显式触发一次回应
+                    if (type.contains("session.created") && !greetingSent) {
+                        greetingSent = true;
+                        sendGreeting();
+                    }
                     if (type.contains("error") || type.contains("failed")) {
                         InterviewLog.warn(null, "voice_upstream_error", "payload", abbreviate(text));
                     } else if (type.contains("audio.delta")) {

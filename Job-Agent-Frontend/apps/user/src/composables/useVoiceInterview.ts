@@ -21,6 +21,8 @@ export function useVoiceInterview() {
   const lastEvent = ref("");
   const error = ref("");
   const micOn = ref(false);
+  /** 最近收到的事件类型，排错用（只看最后 6 个）。 */
+  const eventLog = ref<string[]>([]);
 
   let ws: WebSocket | null = null;
   let micStream: MediaStream | null = null;
@@ -76,6 +78,7 @@ export function useVoiceInterview() {
   function handleEvent(message: WsEvent) {
     const type = message.type || "";
     lastEvent.value = type;
+    eventLog.value = [...eventLog.value.slice(-5), type || "(empty)"];
     // 上行事件名可能随版本变化：凡是带音频字段的都播放
     const audio = message.audio || message.delta || message.data;
     if (type.includes("audio") && typeof audio === "string" && audio) {
@@ -126,8 +129,8 @@ export function useVoiceInterview() {
       source.connect(processor);
       processor.connect(audioCtx.destination);
       micOn.value = true;
-    } catch {
-      error.value = "无法使用麦克风，请检查浏览器权限";
+    } catch (exception) {
+      error.value = "无法使用麦克风：请允许浏览器权限，或检查是否被其他程序占用";
     }
   }
 
@@ -219,5 +222,5 @@ export function useVoiceInterview() {
 
   onBeforeUnmount(end);
 
-  return { connected, state, level, transcript, lastEvent, error, micOn, start, stopMic, resumeMic, interrupt, end };
+  return { connected, state, level, transcript, lastEvent, eventLog, error, micOn, start, stopMic, resumeMic, interrupt, end };
 }
