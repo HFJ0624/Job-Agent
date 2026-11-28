@@ -15,14 +15,16 @@ public class RealtimeVoiceProperties {
 
     private boolean enabled = false;
 
-    /** 3.0 全双工地址。 */
-    private String endpoint = "wss://openspeech.bytedance.com/api/v3/duplex/realtime/dialogue";
+    /** 2.0 端到端地址（账号开通的产品）。 */
+    private String endpoint = "wss://openspeech.bytedance.com/api/v3/realtime/dialogue";
+    /** 2.0 固定资源 ID。 */
+    private String resourceId = "volc.speech.dialog";
 
     /** 语音服务 API Key（不是方舟 ark- key）。 */
     private String apiKey;
 
     /** 模型版本，3.0 固定 1.2.6.1。 */
-    private String model = "1.2.6.1";
+    private String model = "O";
 
     /** 音色 ID（S2S 音色列表里选一个）。 */
     private String voice = "zh_female_vv_uranus_bigtts";

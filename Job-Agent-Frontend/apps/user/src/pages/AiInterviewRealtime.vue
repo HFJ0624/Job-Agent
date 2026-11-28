@@ -104,7 +104,7 @@ function finish() {
 
       <article class="subtitle-card">
         <p v-if="transcript">{{ transcript }}</p>
-        <p v-else class="placeholder">面试官正在和你对话，说的话会显示在这里…</p>
+        <p v-else class="placeholder">请先对面试官说「开始面试」，它会回应并开始提问</p>
       </article>
 
       <el-alert v-if="error" :title="error" type="error" show-icon :closable="false" class="alert" />
@@ -112,7 +112,7 @@ function finish() {
       <div class="controls">
         <el-button v-if="micOn" @click="stopMic">暂停说话</el-button>
         <el-button v-else type="primary" @click="resumeMic">继续说话</el-button>
-        <el-button @click="greet">让面试官开口</el-button>
+        <!-- 2.0 协议：开口说话即可触发，无需按钮 -->
         <el-button type="warning" plain @click="interrupt">打断</el-button>
         <el-button type="danger" plain @click="finish">结束面试</el-button>
       </div>

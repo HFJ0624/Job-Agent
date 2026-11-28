@@ -49,9 +49,10 @@ job:
     voice:
       enabled: true
       api-key: ${VOLC_VOICE_API_KEY:}
-      endpoint: wss://openspeech.bytedance.com/api/v3/duplex/realtime/dialogue
-      model: 1.2.6.1
-      voice: zh_female_vv_uranus_bigtts
+      endpoint: wss://openspeech.bytedance.com/api/v3/realtime/dialogue
+      resource-id: volc.speech.dialog
+      model: O
+      voice: zh_female_vv_jupiter_bigtts
     realtime:
       enabled: true
       # 单题回答上限，超时自动进入下一题

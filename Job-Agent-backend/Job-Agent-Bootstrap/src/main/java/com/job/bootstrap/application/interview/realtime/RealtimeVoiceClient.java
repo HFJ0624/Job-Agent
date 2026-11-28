@@ -1,115 +1,113 @@
 package com.job.bootstrap.application.interview.realtime;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
 import java.nio.ByteBuffer;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.Base64;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletionStage;
 import java.util.function.Consumer;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
 
 /**
- * 功能: 端到端实时语音客户端（连火山，替代 ASR+TTS 两段）。
+ * 功能: 端到端实时语音 2.0 客户端（火山私有二进制协议）。
  *
- * <p>浏览器 <-> 本类 <-> 火山。本类只做三件事：
- * 1) 建连并下发 session.create（人设 + 音频格式）；
- * 2) 把浏览器音频转发成 input_audio_buffer.append；
- * 3) 把火山返回的事件原样抛给上层（音频/字幕/错误）。</p>
+ * <p>帧格式（官方 demo 同构）：
+ * header(4B) + int32(event) + [int32(sessionIdLen) + sessionId] + int32(payloadLen) + gzip(payload)</p>
+ *
+ * <p>生命周期：StartConnection(1) → StartSession(100) → TaskRequest(200, 音频)
+ * → FinishSession(102) → FinishConnection(2)。</p>
  */
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class RealtimeVoiceClient {
 
+    private static final int CLIENT_FULL_REQUEST = 0b0001;
+    private static final int CLIENT_AUDIO_ONLY_REQUEST = 0b0010;
+    private static final int SERVER_FULL_RESPONSE = 0b1001;
+    private static final int SERVER_ACK = 0b1011;
+    private static final int SERVER_ERROR = 0b1111;
+    private static final int JSON = 0b0001;
+    private static final int NO_SERIALIZATION = 0b0000;
+    private static final int GZIP = 0b0001;
+
     private final RealtimeVoiceProperties properties;
     private final ObjectMapper objectMapper;
 
-    /**
-     * 建立上游连接。
-     *
-     * @param instructions 面试官提示词（人设 + 简历摘要）
-     * @param onEvent      火山下行事件（JSON 文本），原样转给浏览器
-     */
     public Session connect(String instructions, Consumer<String> onEvent) {
         return new Session(instructions, onEvent);
     }
 
-    /** 单个上游会话。 */
     public class Session implements WebSocket.Listener {
 
         private final String instructions;
         private final Consumer<String> onEvent;
-        private final List<ByteBuffer> buffers = new ArrayList<>();
+        private final String sessionId = UUID.randomUUID().toString();
         private WebSocket webSocket;
-        /** 开场只触发一次，避免重复打招呼。 */
-        private boolean greetingSent = false;
 
         Session(String instructions, Consumer<String> onEvent) {
             this.instructions = instructions;
             this.onEvent = onEvent;
         }
 
-        /** 建连 + 发送 session.create。 */
         public void start() {
             try {
-                webSocket = HttpClient.newBuilder()
-                        .connectTimeout(Duration.ofSeconds(5))
-                        .build()
+                webSocket = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
                         .newWebSocketBuilder()
                         .header("X-Api-Key", properties.getApiKey())
+                        .header("X-Api-Resource-Id", properties.getResourceId())
+                        .header("X-Api-Connect-Id", UUID.randomUUID().toString())
                         .connectTimeout(Duration.ofSeconds(5))
                         .buildAsync(URI.create(properties.getEndpoint()), this)
                         .join();
-                sendJson(sessionCreate());
-                InterviewLog.event(null, "voice_session_create", "model", properties.getModel(),
-                        "voice", properties.getVoice());
+                sendEvent(1, "{}".getBytes(), false, null);
+                InterviewLog.event(null, "voice_start_connection_sent");
+                Thread.sleep(300);
+                sendEvent(100, objectMapper.writeValueAsBytes(sessionConfig()), false, sessionId);
+                InterviewLog.event(null, "voice_start_session_sent");
             } catch (Exception exception) {
                 InterviewLog.error(null, "voice_connect_failed", exception);
             }
         }
 
-        /** 浏览器一段 PCM（16k/16bit）→ 火山音频事件。 */
+        /** 音频上行：TaskRequest(200)。 */
         public void appendAudio(byte[] pcm) {
             if (webSocket == null || pcm == null || pcm.length == 0) {
                 return;
             }
-            Map<String, Object> event = new LinkedHashMap<>();
-            event.put("type", "input_audio_buffer.append");
-            event.put("audio", Base64.getEncoder().encodeToString(pcm));
-            sendJson(event);
+            sendEvent(200, pcm, true, sessionId);
         }
 
-        /** 停止说话（麦克风关闭）——不发这个服务端会等超时。 */
-        public void mute() {
-            sendJson(Map.of("type", "input_audio_mute.commit"));
-        }
+        /** 2.0 没有独立静音事件：靠持续推流保活，这里空实现。 */
+        public void mute() { }
 
-        /** 恢复说话。 */
-        public void unmute() {
-            sendJson(Map.of("type", "input_audio_unmute.commit"));
-        }
+        public void unmute() { }
 
-        /** 打断模型说话。 */
-        public void cancelResponse() {
-            sendJson(Map.of("type", "response.cancel"));
+        /** 打断：发 ClearCache 相关事件号未知，暂空实现。 */
+        public void cancelResponse() { }
+
+        public void greet() {
+            InterviewLog.warn(null, "voice_greet_unsupported",
+                    "reason", "2.0 protocol has no proactive greeting; speak to trigger");
         }
 
         public void close() {
             try {
-                sendJson(Map.of("type", "session.finish"));
+                sendEvent(102, "{}".getBytes(), false, sessionId);
+                sendEvent(2, "{}".getBytes(), false, null);
                 if (webSocket != null) {
                     webSocket.sendClose(WebSocket.NORMAL_CLOSURE, "bye");
                 }
@@ -118,104 +116,61 @@ public class RealtimeVoiceClient {
             }
         }
 
-        /** 供外部重试：再让面试官开口一次。 */
-        public void greet() {
-            sendGreeting();
+        private Map<String, Object> sessionConfig() {
+            Map<String, Object> dialog = new LinkedHashMap<>();
+            dialog.put("bot_name", "AI 面试官");
+            dialog.put("system_role", instructions);
+            dialog.put("speaking_style", "专业、简洁、一次只问一个问题");
+            dialog.put("extra", Map.of("model", "O"));
+
+            Map<String, Object> tts = new LinkedHashMap<>();
+            tts.put("speaker", properties.getVoice());
+
+            Map<String, Object> config = new LinkedHashMap<>();
+            config.put("dialog", dialog);
+            config.put("tts", tts);
+            config.put("input_audio_config", Map.of(
+                    "format", "pcm", "sample_rate", 16000, "channels", 1, "bit_size", 16));
+            config.put("output_audio_config", Map.of(
+                    "format", "pcm", "sample_rate", 24000, "channels", 1, "bit_size", 16));
+            return config;
         }
 
-        /** 触发开场白：让面试官先请候选人自我介绍。 */
-        private void sendGreeting() {
-            Map<String, Object> response = new LinkedHashMap<>();
-            response.put("instructions", "现在开始面试：请先请候选人做一个简短的自我介绍，然后等待对方回答。");
-            Map<String, Object> event = new LinkedHashMap<>();
-            event.put("type", "response.create");
-            event.put("response", response);
-            sendJson(event);
-            InterviewLog.event(null, "voice_greeting_triggered");
-        }
-
-        private Map<String, Object> sessionCreate() {
-            Map<String, Object> inputFormat = Map.of("type", properties.getInputFormat(),
-                    "rate", properties.getInputRate());
-            Map<String, Object> outputFormat = Map.of("type", properties.getOutputFormat(),
-                    "rate", properties.getOutputRate());
-            Map<String, Object> audio = Map.of(
-                    "input", Map.of("format", inputFormat),
-                    "output", Map.of("format", outputFormat));
-            Map<String, Object> session = new LinkedHashMap<>();
-            session.put("model", properties.getModel());
-            session.put("instructions", instructions);
-            session.put("audio", audio);
-            session.put("voice", properties.getVoice());
-            session.put("speed", 0);
-            session.put("loudness", 0);
-            Map<String, Object> event = new LinkedHashMap<>();
-            event.put("type", "session.create");
-            event.put("session", session);
-            return event;
-        }
-
-        private void sendJson(Map<String, Object> event) {
+        /** 组帧并发送。 */
+        private void sendEvent(int event, byte[] payload, boolean audio, String sessionIdValue) {
             try {
-                if (webSocket != null) {
-                    String payload = objectMapper.writeValueAsString(event);
-                    InterviewLog.event(null, "voice_send", "type", event.get("type"),
-                            "bytes", payload.length());
-                    webSocket.sendText(payload, true);
+                if (webSocket == null) {
+                    return;
                 }
+                ByteArrayOutputStream frame = new ByteArrayOutputStream();
+                frame.write(new byte[]{
+                        0x11,
+                        (byte) (((audio ? CLIENT_AUDIO_ONLY_REQUEST : CLIENT_FULL_REQUEST) << 4)),
+                        (byte) (((audio ? NO_SERIALIZATION : JSON) << 4) | GZIP),
+                        0x00
+                }, 0, 4);
+                frame.write(intBytes(event), 0, 4);
+                if (sessionIdValue != null) {
+                    byte[] idBytes = sessionIdValue.getBytes();
+                    frame.write(intBytes(idBytes.length), 0, 4);
+                    frame.write(idBytes, 0, idBytes.length);
+                }
+                byte[] compressed = gzip(payload);
+                frame.write(intBytes(compressed.length), 0, 4);
+                frame.write(compressed, 0, compressed.length);
+                webSocket.sendBinary(ByteBuffer.wrap(frame.toByteArray()), true);
             } catch (Exception exception) {
-                InterviewLog.error(null, "voice_send_failed", exception, "type", event.get("type"));
+                InterviewLog.error(null, "voice_send_failed", exception, "event", event);
             }
         }
 
-        // ===== 下行 =====
-
-        @Override
-        public CompletionStage<?> onText(WebSocket ws, CharSequence data, boolean last) {
-            String text = data.toString();
-            // 原样抛给浏览器，由前端按事件类型处理
-            onEvent.accept(text);
-            if (StringUtils.hasText(text) && text.contains("\"type\"")) {
-                try {
-                    JsonNode json = objectMapper.readTree(text);
-                    String type = json.path("type").asText("");
-                    // 会话建立后模型默认不会主动开口，需要显式触发一次回应
-                    if (type.contains("session.created") && !greetingSent) {
-                        greetingSent = true;
-                        sendGreeting();
-                    }
-                    if (type.contains("error") || type.contains("failed")) {
-                        InterviewLog.warn(null, "voice_upstream_error", "payload", abbreviate(text));
-                    } else if (type.contains("audio.delta")) {
-                        // 音频增量不逐条打日志，避免刷屏
-                    } else {
-                        InterviewLog.event(null, "voice_event", "type", type);
-                    }
-                } catch (Exception ignored) {
-                    // 非 JSON 事件忽略
-                }
-            }
-            return null;
-        }
+        // ===== 下行解析 =====
 
         @Override
         public CompletionStage<?> onBinary(WebSocket ws, ByteBuffer data, boolean last) {
-            buffers.add(data);
-            if (last) {
-                int total = buffers.stream().mapToInt(ByteBuffer::remaining).sum();
-                byte[] merged = new byte[total];
-                int offset = 0;
-                for (ByteBuffer part : buffers) {
-                    int length = part.remaining();
-                    part.get(merged, offset, length);
-                    offset += length;
-                }
-                buffers.clear();
-                InterviewLog.event(null, "voice_binary_down", "bytes", merged.length);
-                // 二进制帧多为 PCM 音频：编码成 base64 + 统一事件，交给前端播放
-                String base64 = Base64.getEncoder().encodeToString(merged);
-                onEvent.accept("{\"type\":\"response.audio.binary\",\"audio\":\"" + base64 + "\"}");
-            }
+            byte[] message = new byte[data.remaining()];
+            data.get(message);
+            handleMessage(message);
             return null;
         }
 
@@ -224,8 +179,81 @@ public class RealtimeVoiceClient {
             InterviewLog.error(null, "voice_upstream_error", error);
         }
 
-        private String abbreviate(String text) {
-            return text.length() > 300 ? text.substring(0, 300) : text;
+        private void handleMessage(byte[] message) {
+            try {
+                if (message.length < 4) {
+                    return;
+                }
+                int messageType = (message[1] >> 4) & 0x0f;
+                int offset = 4;
+                if (messageType == SERVER_ACK) {
+                    // ACK: seq(4) + size(4) + payload(音频)
+                    if (message.length < offset + 8) {
+                        return;
+                    }
+                    offset += 4;
+                    int size = readInt(message, offset);
+                    offset += 4;
+                    if (size <= 0 || offset + size > message.length) {
+                        return;
+                    }
+                    byte[] audio = maybeGunzip(slice(message, offset, size));
+                    String base64 = Base64.getEncoder().encodeToString(audio);
+                    onEvent.accept("{\"type\":\"response.audio.binary\",\"audio\":\"" + base64 + "\"}");
+                    return;
+                }
+                if (messageType == SERVER_ERROR) {
+                    InterviewLog.warn(null, "voice_server_error", "raw",
+                            Base64.getEncoder().encodeToString(message));
+                    return;
+                }
+                if (messageType == SERVER_FULL_RESPONSE) {
+                    int size = readInt(message, offset);
+                    offset += 4;
+                    byte[] payload = maybeGunzip(slice(message, offset, size));
+                    String json = new String(payload);
+                    InterviewLog.event(null, "voice_event", "payload",
+                            json.length() > 200 ? json.substring(0, 200) : json);
+                    onEvent.accept(json);
+                }
+            } catch (Exception exception) {
+                InterviewLog.error(null, "voice_parse_failed", exception);
+            }
         }
+
+        private byte[] slice(byte[] source, int offset, int length) {
+            byte[] target = new byte[Math.max(0, Math.min(length, source.length - offset))];
+            System.arraycopy(source, offset, target, 0, target.length);
+            return target;
+        }
+
+        private byte[] maybeGunzip(byte[] data) throws Exception {
+            if (data.length < 2 || (data[0] & 0xff) != 0x1f || (data[1] & 0xff) != 0x8b) {
+                return data;
+            }
+            try (GZIPInputStream input = new GZIPInputStream(new ByteArrayInputStream(data))) {
+                return input.readAllBytes();
+            }
+        }
+    }
+
+    private static byte[] intBytes(int value) {
+        return new byte[]{
+                (byte) ((value >> 24) & 0xff), (byte) ((value >> 16) & 0xff),
+                (byte) ((value >> 8) & 0xff), (byte) (value & 0xff)
+        };
+    }
+
+    private static int readInt(byte[] data, int offset) {
+        return ((data[offset] & 0xff) << 24) | ((data[offset + 1] & 0xff) << 16)
+                | ((data[offset + 2] & 0xff) << 8) | (data[offset + 3] & 0xff);
+    }
+
+    private static byte[] gzip(byte[] data) throws Exception {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        try (GZIPOutputStream gzipStream = new GZIPOutputStream(output)) {
+            gzipStream.write(data);
+        }
+        return output.toByteArray();
     }
 }
