@@ -1,7 +1,7 @@
 package com.job.bootstrap.application.interview.realtime;
 
 import cn.dev33.satoken.stp.StpUtil;
-import com.job.bootstrap.application.interview.service.MockInterviewService;
+import com.job.bootstrap.application.resume.service.JobResumeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.server.ServerHttpRequest;
 import org.springframework.http.server.ServerHttpResponse;
@@ -13,24 +13,24 @@ import org.springframework.web.util.UriComponentsBuilder;
 import java.util.Map;
 
 /**
- * 功能: WS 握手鉴权。
+ * 功能: 语音面试 WS 鉴权。
  *
- * <p>浏览器 WS 不能自定义 Header，token 只能放 query：
- * /ws/interview?token=xxx&sessionId=1</p>
+ * <p>连接：/ws/interview/voice?token=xxx&resumeId=1
+ * 浏览器 WS 不能带 Header，token 只能走 query。</p>
  */
 @Component
 @RequiredArgsConstructor
-public class InterviewWsHandshakeInterceptor implements HandshakeInterceptor {
+public class InterviewVoiceHandshakeInterceptor implements HandshakeInterceptor {
 
-    private final MockInterviewService mockInterviewService;
+    private final JobResumeService jobResumeService;
 
     @Override
     public boolean beforeHandshake(ServerHttpRequest request, ServerHttpResponse response,
                                    WebSocketHandler wsHandler, Map<String, Object> attributes) {
         var params = UriComponentsBuilder.fromUri(request.getURI()).build().getQueryParams();
         String token = params.getFirst("token");
-        String sessionIdText = params.getFirst("sessionId");
-        if (token == null || sessionIdText == null) {
+        String resumeIdText = params.getFirst("resumeId");
+        if (token == null || resumeIdText == null) {
             return false;
         }
         Object loginId = StpUtil.getLoginIdByToken(token);
@@ -38,11 +38,11 @@ public class InterviewWsHandshakeInterceptor implements HandshakeInterceptor {
             return false;
         }
         Long userId = Long.valueOf(String.valueOf(loginId));
-        Long sessionId = Long.valueOf(sessionIdText);
+        Long resumeId = Long.valueOf(resumeIdText);
         // 归属校验：不属于当前用户直接拒绝
-        mockInterviewService.getSessionDetail(userId, sessionId);
+        jobResumeService.getUserResumeRequired(userId, resumeId);
         attributes.put("userId", userId);
-        attributes.put("sessionId", sessionId);
+        attributes.put("resumeId", resumeId);
         return true;
     }
 

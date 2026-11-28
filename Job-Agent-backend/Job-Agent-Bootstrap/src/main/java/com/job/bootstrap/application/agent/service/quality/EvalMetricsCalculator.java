@@ -103,7 +103,7 @@ public final class EvalMetricsCalculator {
         //返回百分比指标数据
         return new Metrics(
                 percent(pass,total),
-                percent(toolBase,toolBase),
+                percent(toolPass,toolBase),
                 percent(paramPass,paramBase),
                 percent(ragPass,ragBase),
                 percent(answerPass,total),

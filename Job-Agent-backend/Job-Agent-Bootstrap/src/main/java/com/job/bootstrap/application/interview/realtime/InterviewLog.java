@@ -4,12 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 
-/**
- * 功能: 面试链路的结构化日志。
- *
- * <p>统一格式：[interview] session=xx event=xx key=value ...
- * 排查时按 session 过滤即可还原整场面试，不用在几万行日志里翻。</p>
- */
+/** 功能: 面试链路结构化日志（写入 logs/interview.log）。 */
 public final class InterviewLog {
 
     private static final Logger log = LoggerFactory.getLogger("INTERVIEW");
@@ -18,17 +13,14 @@ public final class InterviewLog {
     private InterviewLog() {
     }
 
-    /** 正常事件。 */
     public static void event(Long sessionId, String event, Object... kv) {
         withSession(sessionId, () -> log.info("[interview] event={} {}", event, pairs(kv)));
     }
 
-    /** 需要关注但不阻断：TTS 失败、ASR 超时等。 */
     public static void warn(Long sessionId, String event, Object... kv) {
         withSession(sessionId, () -> log.warn("[interview] event={} {}", event, pairs(kv)));
     }
 
-    /** 异常：必须带堆栈。 */
     public static void error(Long sessionId, String event, Throwable error, Object... kv) {
         withSession(sessionId, () -> log.error("[interview] event={} {}", event, pairs(kv), error));
     }

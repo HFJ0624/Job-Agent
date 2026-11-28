@@ -45,6 +45,13 @@ job:
     poll-interval-ms: 5000
 
   interview:
+    # 端到端实时语音（替换原 ASR+TTS 方案）
+    voice:
+      enabled: true
+      api-key: ${VOLC_VOICE_API_KEY:}
+      endpoint: wss://openspeech.bytedance.com/api/v3/duplex/realtime/dialogue
+      model: 1.2.6.1
+      voice: zh_female_vv_uranus_bigtts
     realtime:
       enabled: true
       # 单题回答上限，超时自动进入下一题
