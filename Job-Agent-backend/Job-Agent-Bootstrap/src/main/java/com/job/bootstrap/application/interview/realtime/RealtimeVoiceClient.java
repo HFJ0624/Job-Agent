@@ -22,26 +22,28 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 /**
- * 功能: 端到端实时语音 2.0 客户端（火山私有二进制协议）。
+ * 功能: 端到端实时语音 2.0 客户端（官方《端到端实时语音大模型API接入文档》协议）。
  *
- * <p>帧格式（官方 demo 同构）：
- * header(4B) + int32(event) + [int32(sessionIdLen) + sessionId] + int32(payloadLen) + gzip(payload)</p>
+ * <p>帧结构（文档原文）：
+ * header(4B) + optional(event/connectId/sessionId) + payloadSize(4B) + payload。
+ * header.byte1 = (messageType << 4) | flags，flags 含 0b0100 表示携带 event。</p>
  *
- * <p>生命周期：StartConnection(1) → StartSession(100) → TaskRequest(200, 音频)
- * → FinishSession(102) → FinishConnection(2)。</p>
+ * <p>事件：StartConnection=1 / StartSession=100 / TaskRequest=200 / FinishSession=102 / FinishConnection=2。</p>
  */
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class RealtimeVoiceClient {
 
-    private static final int CLIENT_FULL_REQUEST = 0b0001;
-    private static final int CLIENT_AUDIO_ONLY_REQUEST = 0b0010;
-    private static final int SERVER_FULL_RESPONSE = 0b1001;
-    private static final int SERVER_ACK = 0b1011;
-    private static final int SERVER_ERROR = 0b1111;
+    private static final int FULL_CLIENT_REQUEST = 0b0001;
+    private static final int AUDIO_ONLY_REQUEST = 0b0010;
+    private static final int FULL_SERVER_RESPONSE = 0b1001;
+    private static final int AUDIO_ONLY_RESPONSE = 0b1011;
+    private static final int ERROR_MESSAGE = 0b1111;
+    /** flags：携带 event ID。 */
+    private static final int FLAG_EVENT = 0b0100;
     private static final int JSON = 0b0001;
-    private static final int NO_SERIALIZATION = 0b0000;
+    private static final int RAW = 0b0000;
     private static final int GZIP = 0b0001;
 
     private final RealtimeVoiceProperties properties;
@@ -73,48 +75,42 @@ public class RealtimeVoiceClient {
                         .connectTimeout(Duration.ofSeconds(5))
                         .buildAsync(URI.create(properties.getEndpoint()), this)
                         .join();
-                // 实测（日志 expected=36）：V1 帧就是 头(4B)+bodySize+gzip(JSON)，
-                // event 与 session_id 必须放 JSON 里，不能作为帧字段
-                Map<String, Object> connectionBody = new LinkedHashMap<>();
-                connectionBody.put("event", 1);
-                sendEvent(1, objectMapper.writeValueAsBytes(connectionBody), false, null);
+                // StartConnection(1)：无 session，payload {}
+                sendFrame(FULL_CLIENT_REQUEST, 1, null, "{}".getBytes(), JSON);
                 InterviewLog.event(null, "voice_start_connection_sent");
                 Thread.sleep(300);
-                Map<String, Object> sessionBody = sessionConfig();
-                sessionBody.put("event", 100);
-                sessionBody.put("session_id", sessionId);
-                sendEvent(100, objectMapper.writeValueAsBytes(sessionBody), false, null);
+                // StartSession(100)：携带 sessionId，payload 为配置 JSON
+                sendFrame(FULL_CLIENT_REQUEST, 100, sessionId,
+                        objectMapper.writeValueAsBytes(sessionConfig()), JSON);
                 InterviewLog.event(null, "voice_start_session_sent");
             } catch (Exception exception) {
                 InterviewLog.error(null, "voice_connect_failed", exception);
             }
         }
 
-        /** 音频上行：TaskRequest(200)。 */
+        /** 音频上行：TaskRequest(200)，Raw 序列化。 */
         public void appendAudio(byte[] pcm) {
             if (webSocket == null || pcm == null || pcm.length == 0) {
                 return;
             }
-            sendEvent(200, pcm, true, sessionId);
+            sendFrame(AUDIO_ONLY_REQUEST, 200, sessionId, pcm, RAW);
         }
 
-        /** 2.0 没有独立静音事件：靠持续推流保活，这里空实现。 */
         public void mute() { }
 
         public void unmute() { }
 
-        /** 打断：发 ClearCache 相关事件号未知，暂空实现。 */
         public void cancelResponse() { }
 
         public void greet() {
             InterviewLog.warn(null, "voice_greet_unsupported",
-                    "reason", "2.0 protocol has no proactive greeting; speak to trigger");
+                    "reason", "2.0 需用户开口触发");
         }
 
         public void close() {
             try {
-                sendEvent(102, "{}".getBytes(), false, sessionId);
-                sendEvent(2, "{}".getBytes(), false, null);
+                sendFrame(FULL_CLIENT_REQUEST, 102, sessionId, "{}".getBytes(), JSON);
+                sendFrame(FULL_CLIENT_REQUEST, 2, null, "{}".getBytes(), JSON);
                 if (webSocket != null) {
                     webSocket.sendClose(WebSocket.NORMAL_CLOSURE, "bye");
                 }
@@ -123,45 +119,48 @@ public class RealtimeVoiceClient {
             }
         }
 
+        /** StartSession payload：dialog + tts + asr 三块（文档 3）。 */
         private Map<String, Object> sessionConfig() {
             Map<String, Object> dialog = new LinkedHashMap<>();
             dialog.put("bot_name", "AI 面试官");
             dialog.put("system_role", instructions);
             dialog.put("speaking_style", "专业、简洁、一次只问一个问题");
-            dialog.put("extra", Map.of("model", "O"));
+            // model 必传：1.2.1.1 = O2.0
+            dialog.put("extra", Map.of("model", "1.2.1.1"));
 
+            // 指定 PCM 输出，避免默认 OGG 前端无法播放
+            Map<String, Object> audioConfig = new LinkedHashMap<>();
+            audioConfig.put("channel", 1);
+            audioConfig.put("format", "pcm_s16le");
+            audioConfig.put("sample_rate", 24000);
             Map<String, Object> tts = new LinkedHashMap<>();
             tts.put("speaker", properties.getVoice());
+            tts.put("audio_config", audioConfig);
 
             Map<String, Object> config = new LinkedHashMap<>();
             config.put("dialog", dialog);
             config.put("tts", tts);
-            config.put("input_audio_config", Map.of(
-                    "format", "pcm", "sample_rate", 16000, "channels", 1, "bit_size", 16));
-            config.put("output_audio_config", Map.of(
-                    "format", "pcm", "sample_rate", 24000, "channels", 1, "bit_size", 16));
             return config;
         }
 
-        /** 组帧并发送。 */
-        private void sendEvent(int event, byte[] payload, boolean audio, String sessionIdValue) {
+        /**
+         * 通用组帧：header + event + [sessionId] + payloadSize + payload。
+         */
+        private void sendFrame(int messageType, int event, String sessionIdValue,
+                               byte[] payload, int serialization) {
             try {
                 if (webSocket == null) {
                     return;
                 }
                 ByteArrayOutputStream frame = new ByteArrayOutputStream();
-                // V1 协议头是 8 字节：0x12 表示头长 2（前 4 字节 + 4 字节 event 扩展头）。
-                // 实测：用 0x11（4 字节头）时服务端会把 event 当 body 长度，报
-                // "declared body size does not match actual body size"。
                 frame.write(new byte[]{
                         0x11,
-                        (byte) (((audio ? CLIENT_AUDIO_ONLY_REQUEST : CLIENT_FULL_REQUEST) << 4)),
-                        (byte) (((audio ? NO_SERIALIZATION : JSON) << 4) | GZIP),
+                        (byte) ((messageType << 4) | FLAG_EVENT),
+                        (byte) ((serialization << 4) | GZIP),
                         0x00
                 }, 0, 4);
-                if (audio) {
-                    // 音频帧：seq + sessionId + size + payload（官方 demo 同构）
-                    frame.write(intBytes(event), 0, 4);
+                frame.write(intBytes(event), 0, 4);
+                if (sessionIdValue != null) {
                     byte[] idBytes = sessionIdValue.getBytes();
                     frame.write(intBytes(idBytes.length), 0, 4);
                     frame.write(idBytes, 0, idBytes.length);
@@ -192,45 +191,61 @@ public class RealtimeVoiceClient {
 
         private void handleMessage(byte[] message) {
             try {
-                if (message.length < 4) {
+                if (message.length < 8) {
                     return;
                 }
                 int messageType = (message[1] >> 4) & 0x0f;
-                // 头长 = 低 4 位 * 4 字节；V1 下行通常 4 字节头，兼容 8 字节
-                int offset = (message[0] & 0x0f) * 4;
-                if (messageType == SERVER_ACK) {
-                    // ACK: seq(4) + size(4) + payload(音频)
-                    if (message.length < offset + 8) {
-                        return;
-                    }
+                int offset = 4;
+                if (messageType == ERROR_MESSAGE) {
+                    // 错误包：code(4) + size + json
                     offset += 4;
+                    forwardJson(message, offset);
+                    return;
+                }
+                // 事件帧：event(4) + sessionId(可选) + size + payload
+                int event = readInt(message, offset);
+                offset += 4;
+                offset = skipOptionalSessionId(message, offset);
+                if (messageType == AUDIO_ONLY_RESPONSE) {
+                    // 音频帧：payload 即 PCM
                     int size = readInt(message, offset);
                     offset += 4;
-                    if (size <= 0 || offset + size > message.length) {
-                        return;
-                    }
                     byte[] audio = maybeGunzip(slice(message, offset, size));
                     String base64 = Base64.getEncoder().encodeToString(audio);
-                    onEvent.accept("{\"type\":\"response.audio.binary\",\"audio\":\"" + base64 + "\"}");
+                    onEvent.accept("{\"type\":\"response.audio.binary\",\"audio\":\""
+                            + base64 + "\",\"event\":" + event + "}");
                     return;
                 }
-                if (messageType == SERVER_ERROR) {
-                    InterviewLog.warn(null, "voice_server_error", "raw",
-                            Base64.getEncoder().encodeToString(message));
-                    return;
-                }
-                if (messageType == SERVER_FULL_RESPONSE) {
-                    int size = readInt(message, offset);
-                    offset += 4;
-                    byte[] payload = maybeGunzip(slice(message, offset, size));
-                    String json = new String(payload);
-                    InterviewLog.event(null, "voice_event", "payload",
-                            json.length() > 200 ? json.substring(0, 200) : json);
-                    onEvent.accept(json);
+                if (messageType == FULL_SERVER_RESPONSE) {
+                    forwardJson(message, offset);
                 }
             } catch (Exception exception) {
                 InterviewLog.error(null, "voice_parse_failed", exception);
             }
+        }
+
+        /** 文本事件：size + JSON，原样转发给浏览器。 */
+        private void forwardJson(byte[] message, int offset) throws Exception {
+            int size = readInt(message, offset);
+            offset += 4;
+            byte[] payload = maybeGunzip(slice(message, offset, size));
+            String json = new String(payload);
+            InterviewLog.event(null, "voice_event",
+                    "payload", json.length() > 200 ? json.substring(0, 200) : json);
+            onEvent.accept(json);
+        }
+
+        /** 跳过 optional 的 sessionId：idLen 合理且后续长度对得上才跳。 */
+        private int skipOptionalSessionId(byte[] message, int offset) {
+            if (offset + 4 > message.length) {
+                return offset;
+            }
+            int maybeIdLen = readInt(message, offset);
+            if (maybeIdLen > 0 && maybeIdLen <= 64
+                    && offset + 4 + maybeIdLen + 4 <= message.length) {
+                return offset + 4 + maybeIdLen;
+            }
+            return offset;
         }
 
         private byte[] slice(byte[] source, int offset, int length) {
