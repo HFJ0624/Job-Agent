@@ -1,6 +1,5 @@
 package com.job.agent.model;
-import com.job.agent.model.gateway.impl.AiModelGatewayServiceImpl;
-import com.job.agent.model.gateway.TokenConsumer;
+import com.job.service.agent.gateway.TokenConsumer;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.job.agent.model.turn.AiChatMessage;

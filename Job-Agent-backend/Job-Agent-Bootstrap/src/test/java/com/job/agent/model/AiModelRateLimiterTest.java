@@ -1,5 +1,6 @@
 package com.job.agent.model;
 
+import com.job.properties.AiGatewayProperties;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

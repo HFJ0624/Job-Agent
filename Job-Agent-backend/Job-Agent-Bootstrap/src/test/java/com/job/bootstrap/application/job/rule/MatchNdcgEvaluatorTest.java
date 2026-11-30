@@ -1,5 +1,6 @@
 package com.job.bootstrap.application.job.rule;
 
+import com.job.bootstrap.utils.MatchNdcgEvaluator;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

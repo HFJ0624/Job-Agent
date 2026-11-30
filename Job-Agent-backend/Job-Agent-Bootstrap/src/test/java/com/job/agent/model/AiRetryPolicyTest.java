@@ -1,6 +1,7 @@
 package com.job.agent.model;
 
 import com.job.exception.BizException;
+import com.job.properties.AiGatewayProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.client.HttpClientErrorException;

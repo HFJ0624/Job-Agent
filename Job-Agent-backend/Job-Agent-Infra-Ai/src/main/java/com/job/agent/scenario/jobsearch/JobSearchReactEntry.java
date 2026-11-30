@@ -2,12 +2,13 @@ package com.job.agent.scenario.jobsearch;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.job.agent.application.plan.AgentPlanParameterExtractor;
+import com.job.extractor.AgentPlanParameterExtractor;
 import com.job.agent.core.react.AgentResult;
 import com.job.agent.core.react.AgentRunExecutionHooks;
-import com.job.agent.persistence.AgentRunService;
+import com.job.properties.ReactSearchProperties;
+import com.job.service.agent.chat.impl.AgentRunService;
 import com.job.agent.model.turn.AiChatMessage;
-import com.job.agent.support.trace.AgentTraceService;
+import com.job.agent.trace.AgentTraceService;
 import com.job.agent.port.PreferencePort;
 import com.job.common.entity.agent.AgentRun;
 import com.job.common.vo.preference.UserJobPreferenceVO;

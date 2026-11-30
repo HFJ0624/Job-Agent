@@ -1,12 +1,14 @@
 package com.job.agent.scenario.jobsearch;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.job.agent.application.plan.AgentPlanParameterExtractor;
+import com.job.extractor.AgentPlanParameterExtractor;
 import com.job.agent.core.react.AgentResult;
-import com.job.agent.persistence.AgentRunService;
+import com.job.properties.ReactSearchProperties;
+import com.job.service.agent.chat.impl.AgentRunService;
 import com.job.agent.model.turn.AiChatMessage;
-import com.job.agent.support.trace.AgentTraceService;
-import com.job.bootstrap.application.job.service.UserJobPreferenceService;
+import com.job.agent.trace.AgentTraceService;
+import com.job.bootstrap.adapter.job.PreferenceAdapter;
+import com.job.bootstrap.service.job.UserJobPreferenceService;
 import com.job.common.entity.agent.AgentRun;
 import com.job.enums.AgentRunStatus;
 import org.junit.jupiter.api.BeforeEach;
@@ -56,7 +58,7 @@ class JobSearchReactEntryTest {
     @BeforeEach
     void setUp() {
         entry = new JobSearchReactEntry(properties, runService, workflow, extractor,
-                new com.job.bootstrap.integration.agent.job.PreferenceAdapter(preferenceService), traceService, objectMapper);
+                new PreferenceAdapter(preferenceService), traceService, objectMapper);
         when(extractor.extract(anyString())).thenReturn(Map.of("keyword", "Java", "city", "上海"));
         when(preferenceService.getPreference(anyLong())).thenReturn(null);
     }

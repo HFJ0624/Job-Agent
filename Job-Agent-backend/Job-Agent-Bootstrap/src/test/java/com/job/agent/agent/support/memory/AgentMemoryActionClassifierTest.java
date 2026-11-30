@@ -1,6 +1,8 @@
 package com.job.agent.support.memory;
 
+import com.job.agent.memory.AgentMemoryActionClassifier;
 import com.job.enums.AgentMemoryActionType;
+import com.job.model.agent.AgentMemoryActionDecision;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

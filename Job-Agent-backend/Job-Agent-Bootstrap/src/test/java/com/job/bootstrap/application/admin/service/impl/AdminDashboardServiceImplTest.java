@@ -1,20 +1,20 @@
 package com.job.bootstrap.application.admin.service.impl;
 
-import com.job.bootstrap.infrastructure.persistence.agent.mapper.AgentObservationAlertRecordMapper;
-import com.job.bootstrap.infrastructure.persistence.agent.mapper.AgentTraceLogMapper;
-import com.job.agent.persistence.mapper.AiModelCallLogMapper;
-import com.job.agent.persistence.mapper.AiModelConfigMapper;
-import com.job.agent.persistence.mapper.AiPromptVersionMapper;
-import com.job.bootstrap.infrastructure.persistence.jobapply.mapper.JobApplicationRecordMapper;
-import com.job.bootstrap.infrastructure.persistence.job.mapper.JobPositionMapper;
-import com.job.bootstrap.infrastructure.persistence.communication.mapper.JobReminderMapper;
-import com.job.bootstrap.infrastructure.persistence.resume.mapper.JobResumeMapper;
-import com.job.bootstrap.infrastructure.persistence.user.mapper.JobUserMapper;
-import com.job.bootstrap.infrastructure.persistence.interview.mapper.MockInterviewSessionMapper;
-import com.job.bootstrap.infrastructure.persistence.rag.mapper.RagChunkMapper;
-import com.job.bootstrap.infrastructure.persistence.rag.mapper.RagDocumentMapper;
-import com.job.bootstrap.infrastructure.persistence.workflow.mapper.WorkflowTaskMapper;
-import com.job.bootstrap.application.admin.service.impl.AdminDashboardServiceImpl;
+import com.job.bootstrap.mapper.agent.AgentObservationAlertRecordMapper;
+import com.job.bootstrap.mapper.agent.AgentTraceLogMapper;
+import com.job.mapper.AiModelCallLogMapper;
+import com.job.mapper.AiModelConfigMapper;
+import com.job.mapper.AiPromptVersionMapper;
+import com.job.bootstrap.mapper.job.JobApplicationRecordMapper;
+import com.job.bootstrap.mapper.job.JobPositionMapper;
+import com.job.bootstrap.mapper.communication.JobReminderMapper;
+import com.job.bootstrap.mapper.resume.JobResumeMapper;
+import com.job.bootstrap.mapper.user.JobUserMapper;
+import com.job.bootstrap.mapper.interview.MockInterviewSessionMapper;
+import com.job.bootstrap.mapper.rag.RagChunkMapper;
+import com.job.bootstrap.mapper.rag.RagDocumentMapper;
+import com.job.bootstrap.mapper.workflow.WorkflowTaskMapper;
+import com.job.bootstrap.service.admin.impl.AdminDashboardServiceImpl;
 import com.job.common.vo.admin.AdminDashboardOverviewVO;
 import org.junit.jupiter.api.Test;
 

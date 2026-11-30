@@ -1,6 +1,6 @@
 package com.job.bootstrap.application.agent.service.impl;
 
-import com.job.bootstrap.application.agent.service.impl.AgentActionItemFactory;
+import com.job.bootstrap.service.agent.impl.AgentActionItemFactory;
 import com.job.common.entity.agent.AgentActionItem;
 import org.junit.jupiter.api.Test;
 

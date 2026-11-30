@@ -3,28 +3,32 @@ package com.job.agent.scenario.jobseek.workflow;
 import com.job.agent.scenario.jobseek.service.SeekArtifactService;
 import com.job.agent.scenario.jobseek.service.SeekContextResolver;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.job.agent.persistence.AgentArtifactService;
-import com.job.agent.tool.registry.AgentToolExecutionResult;
+import com.job.service.agent.chat.impl.AgentArtifactService;
+import com.job.model.agent.AgentToolExecutionResult;
 import com.job.agent.tool.registry.AgentToolInvoker;
 import com.job.agent.scenario.match.MatchAgentNode;
 import com.job.agent.scenario.match.MatchReportContract;
-import com.job.agent.application.plan.AgentPlanParameterExtractor;
+import com.job.extractor.AgentPlanParameterExtractor;
 import com.job.agent.core.react.ReActRunner;
 import com.job.agent.core.react.TerminalToolContract;
 import com.job.agent.scenario.resume.ResumeAgentNode;
 import com.job.agent.scenario.resume.ResumeProfile;
 import com.job.agent.scenario.resume.ResumeProfileContract;
-import com.job.agent.persistence.AgentRunService;
+import com.job.service.agent.chat.impl.AgentRunService;
 import com.job.agent.scenario.jobsearch.JobCandidatesAdapter;
 import com.job.agent.scenario.jobsearch.JobSearchWorkflow;
 import com.job.agent.model.turn.AiChatTurnResponse;
 import com.job.agent.model.turn.AiChatTurnRequest;
 import com.job.agent.model.turn.AiToolCall;
-import com.job.agent.model.gateway.AiModelGatewayService;
-import com.job.bootstrap.application.job.service.JobMatchService;
-import com.job.bootstrap.application.job.service.JobPositionService;
-import com.job.bootstrap.application.resume.service.JobResumeService;
-import com.job.bootstrap.application.job.service.UserJobPreferenceService;
+import com.job.service.agent.gateway.AiModelGatewayService;
+import com.job.bootstrap.adapter.job.JobSearchAdapter;
+import com.job.bootstrap.adapter.job.PreferenceAdapter;
+import com.job.bootstrap.adapter.match.JobMatchAdapter;
+import com.job.bootstrap.adapter.resume.ResumeAdapter;
+import com.job.bootstrap.service.job.JobMatchService;
+import com.job.bootstrap.service.job.JobPositionService;
+import com.job.bootstrap.service.resume.JobResumeService;
+import com.job.bootstrap.service.job.UserJobPreferenceService;
 import com.job.common.entity.agent.AgentArtifact;
 import com.job.common.entity.agent.AgentRun;
 import com.job.common.entity.position.JobPosition;
@@ -37,7 +41,6 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -93,17 +96,17 @@ class JobSeekWorkflowTest {
         ReActRunner runner = new ReActRunner(gateway, new TerminalToolContract(mapper), mapper);
         ResumeAgentNode resumeNode = new ResumeAgentNode(runner, new ResumeProfileContract(mapper), runService, mapper);
         MatchAgentNode matchNode = new MatchAgentNode(runner, new MatchReportContract(mapper), runService,
-                new com.job.bootstrap.integration.agent.job.JobSearchAdapter(positionService),
-                new com.job.bootstrap.integration.agent.match.JobMatchAdapter(matchService), mapper);
+                new JobSearchAdapter(positionService),
+                new JobMatchAdapter(matchService), mapper);
         JobSearchWorkflow searchWorkflow = new JobSearchWorkflow(runner, new TerminalToolContract(mapper),
                 invoker, new JobCandidatesAdapter(mapper));
 
         workflow = new JobSeekWorkflow(resumeNode, matchNode, searchWorkflow,
                 new SeekArtifactService(artifactService, mapper),
                 new SeekContextResolver(new AgentPlanParameterExtractor(),
-                        new com.job.agent.scenario.resume.ResumeSelectionService(new com.job.bootstrap.integration.agent.resume.ResumeAdapter(resumeService)),
-                        new com.job.bootstrap.integration.agent.resume.ResumeAdapter(resumeService),
-                        new com.job.bootstrap.integration.agent.job.PreferenceAdapter(preferenceService), mapper),
+                        new com.job.agent.scenario.resume.ResumeSelectionService(new ResumeAdapter(resumeService)),
+                        new ResumeAdapter(resumeService),
+                        new PreferenceAdapter(preferenceService), mapper),
                 executor);
 
         // run 生命周期

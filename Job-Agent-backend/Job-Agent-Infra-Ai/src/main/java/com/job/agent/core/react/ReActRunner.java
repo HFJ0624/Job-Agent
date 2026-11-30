@@ -7,7 +7,7 @@ import com.job.agent.model.turn.AiChatMessage;
 import com.job.agent.model.turn.AiChatTurnRequest;
 import com.job.agent.model.turn.AiChatTurnResponse;
 import com.job.agent.model.turn.AiToolCall;
-import com.job.agent.model.gateway.AiModelGatewayService;
+import com.job.service.agent.gateway.AiModelGatewayService;
 import com.job.enums.AiModelTier;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

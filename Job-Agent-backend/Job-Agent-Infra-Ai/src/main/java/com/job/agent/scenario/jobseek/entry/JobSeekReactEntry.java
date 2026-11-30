@@ -2,10 +2,10 @@ package com.job.agent.scenario.jobseek.entry;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.job.agent.scenario.jobseek.workflow.JobSeekWorkflow;
-import com.job.agent.application.plan.AgentPlanParameterExtractor;
+import com.job.extractor.AgentPlanParameterExtractor;
 import com.job.agent.core.event.TaskProgressPublisher;
-import com.job.agent.scenario.jobsearch.ReactSearchProperties;
-import com.job.agent.application.task.AgentTaskService;
+import com.job.properties.ReactSearchProperties;
+import com.job.service.agent.task.AgentTaskService;
 import com.job.agent.core.budget.TaskBudgetRegistry;
 import com.job.agent.core.budget.TaskExecutionBudget;
 import com.job.common.entity.agent.AgentPlan;

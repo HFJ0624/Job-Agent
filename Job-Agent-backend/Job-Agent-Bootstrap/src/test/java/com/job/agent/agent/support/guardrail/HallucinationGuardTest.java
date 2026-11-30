@@ -1,7 +1,7 @@
 package com.job.agent.support.guardrail;
 
-import com.job.agent.tool.registry.AgentPlanExecutionResult;
-import com.job.agent.tool.registry.AgentPlanStepExecutionResult;
+import com.job.model.agent.AgentPlanExecutionResult;
+import com.job.model.agent.AgentPlanStepExecutionResult;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

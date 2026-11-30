@@ -1,17 +1,19 @@
 package com.job.agent.core.budget;
 
+import org.springframework.stereotype.Component;
+
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 功能: 父任务预算注册表（第三阶段）。
+ * 功能: 父任务预算注册表。
  *
  * 用途:
  * 1. 取消接口按 planId 找到运行中的预算并置取消信号；
  * 2. 状态接口读取已用额度/是否取消；
  * 3. 单实例内存表即可（个人项目单机部署），任务结束保留短时间用于状态查询，避免无限增长。
  */
-@org.springframework.stereotype.Component
+@Component
 public class TaskBudgetRegistry {
 
     private final Map<Long, TaskExecutionBudget> budgets = new ConcurrentHashMap<>();

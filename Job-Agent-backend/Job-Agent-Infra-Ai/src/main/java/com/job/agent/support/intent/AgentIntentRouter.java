@@ -1,5 +1,6 @@
 package com.job.agent.support.intent;
 
+import com.job.enums.AgentIntentCode;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 

@@ -1,6 +1,6 @@
 package com.job.agent.legacy.template;
 
-import com.job.agent.support.intent.AgentIntentCode;
+import com.job.enums.AgentIntentCode;
 import com.job.agent.tool.registry.AgentToolSchemaRegistry;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

@@ -10,7 +10,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * 功能: 补偿动作注册表（任务 G9）。
+ * 功能: 补偿动作注册表。
  *
  * 设计说明:
  * 1. Spring 把所有 AgentCompensationAction 实现 bean 注入进来，按 toolName 建索引——

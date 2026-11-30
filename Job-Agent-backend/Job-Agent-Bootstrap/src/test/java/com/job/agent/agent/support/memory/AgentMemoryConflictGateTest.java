@@ -1,7 +1,9 @@
 package com.job.agent.support.memory;
 
+import com.job.agent.memory.AgentMemoryConflictGate;
 import com.job.agent.model.observability.AgentObservationRecord;
-import com.job.agent.support.memory.AgentMemoryService;
+import com.job.model.agent.AgentMemoryCandidate;
+import com.job.service.agent.memory.AgentMemoryService;
 import com.job.agent.model.observability.AgentObservationService;
 import com.job.common.vo.agent.AgentMemoryVO;
 import com.job.enums.AgentMemoryType;

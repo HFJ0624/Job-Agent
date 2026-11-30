@@ -8,11 +8,13 @@ import com.job.agent.scenario.match.MatchAgentNode;
 import com.job.agent.scenario.resume.ResumeAgentNode;
 import com.job.agent.scenario.resume.ResumeProfile;
 import com.job.agent.scenario.resume.ResumeSelectionService;
-import com.job.agent.application.plan.AgentPlanParameterExtractor;
+import com.job.extractor.AgentPlanParameterExtractor;
 import com.job.agent.core.react.AgentResult;
-import com.job.agent.persistence.AgentArtifactService;
-import com.job.bootstrap.application.resume.service.JobResumeService;
-import com.job.bootstrap.application.job.service.UserJobPreferenceService;
+import com.job.service.agent.chat.impl.AgentArtifactService;
+import com.job.bootstrap.adapter.job.PreferenceAdapter;
+import com.job.bootstrap.adapter.resume.ResumeAdapter;
+import com.job.bootstrap.service.resume.JobResumeService;
+import com.job.bootstrap.service.job.UserJobPreferenceService;
 import com.job.common.entity.agent.AgentArtifact;
 import com.job.common.entity.resume.JobResume;
 import org.junit.jupiter.api.BeforeEach;
@@ -62,9 +64,9 @@ class JobSeekContextArtifactTest {
         workflow = new JobSeekWorkflow(resumeNode, matchNode, searchWorkflow,
                 new SeekArtifactService(artifactService, mapper),
                 new SeekContextResolver(new AgentPlanParameterExtractor(),
-                        new ResumeSelectionService(new com.job.bootstrap.integration.agent.resume.ResumeAdapter(resumeService)),
-                        new com.job.bootstrap.integration.agent.resume.ResumeAdapter(resumeService),
-                        new com.job.bootstrap.integration.agent.job.PreferenceAdapter(preferenceService), mapper),
+                        new ResumeSelectionService(new ResumeAdapter(resumeService)),
+                        new ResumeAdapter(resumeService),
+                        new PreferenceAdapter(preferenceService), mapper),
                 executor);
     }
 

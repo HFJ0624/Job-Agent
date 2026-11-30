@@ -1,5 +1,8 @@
 package com.job.agent.support.cache;
 
+import com.job.properties.AgentCacheProperties;
+import com.job.service.agent.cache.CacheStore;
+import com.job.service.agent.cache.impl.InMemorySemanticCacheStore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

@@ -4,7 +4,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * 功能: 父任务执行预算（第三阶段）。
+ * 功能: 父任务执行预算。
  *
  * 设计说明:
  * 1. 一个父任务**只有一份**预算：绝对截止时间 + 模型请求额度 + 业务工具额度 + 取消信号；

@@ -1,7 +1,4 @@
 package com.job.agent.model.observability;
-import com.job.agent.support.trace.AgentTraceService;
-
-import com.job.agent.model.observability.AgentObservationRecord;
 
 /**
  * Agent 统一观测事件写入服务接口。

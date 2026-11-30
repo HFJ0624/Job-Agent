@@ -1,20 +1,24 @@
 package com.job.agent.scenario.jobsearch;
-import com.job.agent.model.gateway.AiModelGatewayService;
-import com.job.agent.support.trace.AgentTraceService;
+import com.job.properties.ReactSearchProperties;
+import com.job.service.agent.gateway.AiModelGatewayService;
+import com.job.agent.trace.AgentTraceService;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.job.agent.tool.registry.AgentToolExecutionResult;
+import com.job.model.agent.AgentToolExecutionResult;
 import com.job.agent.tool.registry.AgentToolInvoker;
 import com.job.agent.support.guardrail.AgentGuardrailService;
-import com.job.agent.application.plan.AgentPlanParameterExtractor;
+import com.job.extractor.AgentPlanParameterExtractor;
 import com.job.agent.core.react.*;
-import com.job.agent.persistence.AgentRunService;
+import com.job.service.agent.chat.impl.AgentRunService;
 import com.job.agent.tool.registry.AgentToolGuard;
 import com.job.agent.tool.registry.AgentToolSchemaRegistry;
 import com.job.agent.tool.impl.*;
 import com.job.agent.model.turn.*;
 
+import com.job.bootstrap.adapter.connector.ConnectorAdapter;
+import com.job.bootstrap.adapter.job.JobSearchAdapter;
+import com.job.bootstrap.adapter.job.PreferenceAdapter;
 import com.job.common.agent.AgentRuntimeContext;
 import com.job.common.entity.agent.AgentRun;
 import com.job.common.entity.position.JobPosition;
@@ -28,9 +32,9 @@ import java.util.stream.Collectors;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
-import com.job.bootstrap.application.admin.service.AdminExternalConnectorService;
-import com.job.bootstrap.application.job.service.JobPositionService;
-import com.job.bootstrap.application.job.service.UserJobPreferenceService;
+import com.job.bootstrap.service.admin.AdminExternalConnectorService;
+import com.job.bootstrap.service.job.JobPositionService;
+import com.job.bootstrap.service.job.UserJobPreferenceService;
 
 /**
  * 第一阶段验收回归测试（外部审查提供，2026-11-03）。
@@ -123,7 +127,7 @@ class Phase1ReviewRegressionTest {
         waiting.setStatus(AgentRunStatus.WAITING_INPUT.name());
         when(runs.findLatestByPlan(88L)).thenReturn(waiting);
         var entry = new JobSearchReactEntry(props,runs,mock(JobSearchWorkflow.class),
-                new AgentPlanParameterExtractor(),new com.job.bootstrap.integration.agent.job.PreferenceAdapter(mock(UserJobPreferenceService.class)),
+                new AgentPlanParameterExtractor(),new PreferenceAdapter(mock(UserJobPreferenceService.class)),
                 mock(AgentTraceService.class),mapper);
         assertThat(entry.shouldHandle("GENERAL_CHAT",88L))
                 .as("existing run must retain its execution mode").isTrue();
@@ -147,7 +151,7 @@ class Phase1ReviewRegressionTest {
         when(workflow.execute(any())).thenReturn(new JobSearchWorkflow.WorkflowOutcome(
                 AgentResult.Outcome.EMPTY,null,"空",List.of(),List.of(),null,List.of(),0,1));
         var entry = new JobSearchReactEntry(props,runs,workflow,new AgentPlanParameterExtractor(),
-                new com.job.bootstrap.integration.agent.job.PreferenceAdapter(mock(UserJobPreferenceService.class)),mock(AgentTraceService.class),mapper);
+                new PreferenceAdapter(mock(UserJobPreferenceService.class)),mock(AgentTraceService.class),mapper);
         entry.execute(100L,10L,88L,"review","GENERAL_CHAT","Java");
         ArgumentCaptor<JobSearchWorkflow.WorkflowInput> input = ArgumentCaptor.forClass(JobSearchWorkflow.WorkflowInput.class);
         verify(workflow).execute(input.capture());
@@ -165,13 +169,13 @@ class Phase1ReviewRegressionTest {
         Page<JobPosition> page = new Page<>();page.setRecords(List.of(job));page.setTotal(1);
         when(positions.pagePositions(anyLong(),anyLong(),any(),any(),any(),any(),any(),any(),any(),any(),any(),anyBoolean()))
                 .thenReturn(page);
-        JobSearchTool search = new JobSearchTool(new com.job.bootstrap.integration.agent.job.JobSearchAdapter(positions),mapper,trace,mock(AgentToolGuard.class));
+        JobSearchTool search = new JobSearchTool(new JobSearchAdapter(positions),mapper,trace,mock(AgentToolGuard.class));
         AgentToolInvoker invoker = new AgentToolInvoker(
                 mock(ResumeAnalyzeTool.class),mock(JobMatchTool.class),mock(GreetingGenerateTool.class),
                 search,mock(JobRecommendTool.class),mock(InterviewPrepareTool.class),
                 mock(MockInterviewReviewTool.class),mock(RagSearchTool.class),
                 new AgentToolSchemaRegistry(),mock(AgentGuardrailService.class),
-                new com.job.bootstrap.integration.agent.connector.ConnectorAdapter(mock(AdminExternalConnectorService.class)));
+                new ConnectorAdapter(mock(AdminExternalConnectorService.class)));
         when(gateway.chatTurn(anyString(),any(),any(),anyLong(),anyString())).thenReturn(
                 call("s1","job_search","{\"keyword\":\"Java\"}"),
                 finish("{\"outcome\":\"FOUND\",\"candidateIds\":[11],\"summary\":\"完成\"}"));
@@ -182,7 +186,7 @@ class Phase1ReviewRegressionTest {
         when(runs.finish(any(),anyInt(),any(),any(),any(),any())).thenReturn(true);
         ReactSearchProperties props = new ReactSearchProperties();props.setEnabled(true);
         var entry = new JobSearchReactEntry(props,runs,workflow(gateway,invoker),
-                new AgentPlanParameterExtractor(),new com.job.bootstrap.integration.agent.job.PreferenceAdapter(mock(UserJobPreferenceService.class)),trace,mapper);
+                new AgentPlanParameterExtractor(),new PreferenceAdapter(mock(UserJobPreferenceService.class)),trace,mapper);
         var result = entry.execute(100L,10L,null,"review","JOB_SEARCH","找上海Java岗位");
         assertThat(result.outcome().outcome()).as("new entry -> real invoker -> real search tool")
                 .isEqualTo(AgentResult.Outcome.FOUND);
@@ -253,7 +257,7 @@ class Phase1ReviewRegressionTest {
         when(wf.execute(any())).thenReturn(new JobSearchWorkflow.WorkflowOutcome(
                 AgentResult.Outcome.EMPTY,null,"空",List.of(),List.of(),null,List.of(),0,1));
         var entry = new JobSearchReactEntry(props,runs,wf,new AgentPlanParameterExtractor(),
-                new com.job.bootstrap.integration.agent.job.PreferenceAdapter(mock(UserJobPreferenceService.class)),mock(AgentTraceService.class),mapper);
+                new PreferenceAdapter(mock(UserJobPreferenceService.class)),mock(AgentTraceService.class),mapper);
         entry.execute(100L,10L,88L,"review","JOB_SEARCH","找上海Java");
         verify(runs,never()).create(any(),any(),any(),any(),any(),any(),any());
     }

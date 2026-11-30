@@ -1,5 +1,6 @@
 package com.job.bootstrap.application.job.rule;
 
+import com.job.bootstrap.utils.HardConditionEvaluator;
 import com.job.common.entity.position.JobPosition;
 import com.job.common.vo.preference.UserJobPreferenceVO;
 import org.junit.jupiter.api.BeforeEach;

@@ -26,7 +26,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * 功能: MCP 客户端（任务 G6，手写 JSON-RPC 2.0 over HTTP）。
+ * 功能: MCP 客户端
  *
  * 设计说明:
  * 1. 不引入官方 MCP SDK：协议子集（initialize/tools/list/tools/call）足够当前场景，

@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.job.common.agent.AgentRuntimeContext;
 import com.job.agent.tool.registry.AgentToolGuard;
 import com.job.agent.tool.impl.resolver.EntityResolverPort;
-import com.job.agent.support.trace.AgentTraceService;
+import com.job.agent.trace.AgentTraceService;
 import com.job.agent.port.ResumeScorePort;
 import com.job.common.agent.tool.AgentToolSchema;
 import com.job.common.entity.resume.JobResume;

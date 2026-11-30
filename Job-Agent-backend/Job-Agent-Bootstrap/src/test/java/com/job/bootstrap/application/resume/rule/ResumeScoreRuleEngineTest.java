@@ -1,5 +1,6 @@
 package com.job.bootstrap.application.resume.rule;
 
+import com.job.bootstrap.utils.ResumeScoreRuleEngine;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

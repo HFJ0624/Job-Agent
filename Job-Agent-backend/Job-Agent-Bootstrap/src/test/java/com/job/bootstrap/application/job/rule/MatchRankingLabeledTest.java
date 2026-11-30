@@ -1,11 +1,14 @@
 package com.job.bootstrap.application.job.rule;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.job.bootstrap.infrastructure.persistence.job.mapper.JobMatchRecordMapper;
-import com.job.bootstrap.application.job.service.JobPositionService;
-import com.job.bootstrap.application.resume.service.JobResumeService;
-import com.job.bootstrap.application.job.service.UserJobPreferenceService;
-import com.job.bootstrap.application.job.service.impl.JobMatchServiceImpl;
+import com.job.bootstrap.mapper.job.JobMatchRecordMapper;
+import com.job.bootstrap.service.job.JobPositionService;
+import com.job.bootstrap.service.resume.JobResumeService;
+import com.job.bootstrap.service.job.UserJobPreferenceService;
+import com.job.bootstrap.service.job.impl.JobMatchServiceImpl;
+import com.job.bootstrap.utils.HardConditionEvaluator;
+import com.job.bootstrap.utils.MatchEvidenceExtractor;
+import com.job.bootstrap.utils.MatchNdcgEvaluator;
 import com.job.common.entity.position.JobPosition;
 import com.job.common.entity.resume.JobResume;
 import com.job.common.vo.match.JobMatchVO;
@@ -17,7 +20,6 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;

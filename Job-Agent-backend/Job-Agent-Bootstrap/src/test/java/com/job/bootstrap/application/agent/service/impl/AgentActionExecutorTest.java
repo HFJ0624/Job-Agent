@@ -1,10 +1,10 @@
 package com.job.bootstrap.application.agent.service.impl;
 
-import com.job.bootstrap.application.communication.service.JobReminderService;
-import com.job.bootstrap.application.interview.service.MockInterviewLearningPlanService;
-import com.job.bootstrap.application.interview.service.MockInterviewWrongQuestionService;
-import com.job.bootstrap.application.workflow.service.WorkflowTaskService;
-import com.job.bootstrap.application.agent.service.impl.AgentActionExecutor;
+import com.job.bootstrap.service.communication.JobReminderService;
+import com.job.bootstrap.service.interview.MockInterviewLearningPlanService;
+import com.job.bootstrap.service.interview.MockInterviewWrongQuestionService;
+import com.job.bootstrap.service.workflow.WorkflowTaskService;
+import com.job.bootstrap.service.agent.impl.AgentActionExecutor;
 import com.job.common.dto.interview.MockInterviewStudyPlanItemStatusDTO;
 import com.job.common.dto.workflow.WorkflowTaskCreateDTO;
 import com.job.common.entity.agent.AgentActionItem;

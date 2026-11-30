@@ -1,17 +1,13 @@
 package com.job.agent.support.compensation;
 
-import com.job.agent.tool.registry.AgentPlanExecutionResult;
-import com.job.agent.tool.registry.AgentPlanStepExecutionResult;
-import com.job.agent.tool.registry.AgentToolExecutionResult;
+import com.job.enums.*;
+import com.job.model.agent.AgentPlanStepExecutionResult;
+import com.job.model.agent.AgentToolExecutionResult;
 import com.job.agent.tool.registry.AgentToolSchemaRegistry;
 import com.job.agent.model.observability.AgentObservationRecord;
 import com.job.agent.model.observability.AgentObservationService;
 import com.job.common.agent.tool.AgentToolSchema;
 import com.job.common.entity.agent.AgentPlan;
-import com.job.enums.AgentObservationEventType;
-import com.job.enums.AgentObservationStatus;
-import com.job.enums.AgentPlanStepStatus;
-import com.job.enums.AgentToolSideEffectType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -22,8 +18,6 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;

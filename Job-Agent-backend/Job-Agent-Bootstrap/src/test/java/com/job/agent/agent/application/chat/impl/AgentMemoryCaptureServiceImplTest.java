@@ -1,18 +1,19 @@
 package com.job.agent.application.chat.impl;
 
-import com.job.agent.support.memory.AgentMemoryActionClassifier;
-import com.job.agent.support.memory.AgentMemoryActionDecision;
-import com.job.agent.support.memory.AgentMemoryCandidate;
-import com.job.agent.support.memory.AgentMemoryConflictGate;
-import com.job.agent.support.memory.AgentMemoryLlmExtractor;
-import com.job.agent.support.memory.AgentMemoryRuleExtractor;
-import com.job.agent.support.memory.AgentMemoryWritePolicy;
-import com.job.agent.application.chat.AgentMemoryContextService;
-import com.job.agent.support.memory.AgentMemoryService;
+import com.job.agent.memory.AgentMemoryActionClassifier;
+import com.job.model.agent.AgentMemoryActionDecision;
+import com.job.model.agent.AgentMemoryCandidate;
+import com.job.agent.memory.AgentMemoryConflictGate;
+import com.job.extractor.AgentMemoryLlmExtractor;
+import com.job.extractor.AgentMemoryRuleExtractor;
+import com.job.agent.memory.AgentMemoryWritePolicy;
+import com.job.service.agent.memory.AgentMemoryContextService;
+import com.job.service.agent.memory.AgentMemoryService;
 import com.job.common.entity.agent.AgentLongTermMemory;
 import com.job.common.vo.agent.AgentMemoryVO;
 import com.job.enums.AgentMemoryActionType;
 import com.job.enums.AgentMemoryType;
+import com.job.service.agent.memory.impl.AgentMemoryCaptureServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

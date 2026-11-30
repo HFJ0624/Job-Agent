@@ -1,5 +1,5 @@
 package com.job.agent.model;
-import com.job.agent.model.gateway.TokenConsumer;
+import com.job.service.agent.gateway.TokenConsumer;
 
 import com.job.common.entity.ai.AiModelConfig;
 

@@ -1,5 +1,6 @@
 package com.job.bootstrap.config;
 
+import com.job.bootstrap.properties.MinioProperties;
 import io.minio.MinioClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

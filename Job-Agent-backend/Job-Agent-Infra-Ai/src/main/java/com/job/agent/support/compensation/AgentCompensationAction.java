@@ -1,9 +1,10 @@
 package com.job.agent.support.compensation;
 
-import com.job.agent.tool.registry.AgentPlanStepExecutionResult;
+import com.job.enums.CompensationKind;
+import com.job.model.agent.AgentPlanStepExecutionResult;
 
 /**
- * 功能: 计划步骤补偿动作（任务 G9）。
+ * 功能: 计划步骤补偿动作。
  *
  * 设计说明:
  * 1. 一个工具一个动作 bean，Spring 会把所有实现注入 AgentCompensationRegistry，

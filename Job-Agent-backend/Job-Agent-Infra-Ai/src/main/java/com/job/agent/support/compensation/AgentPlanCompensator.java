@@ -1,15 +1,12 @@
 package com.job.agent.support.compensation;
 
-import com.job.agent.tool.registry.AgentPlanStepExecutionResult;
+import com.job.enums.*;
+import com.job.model.agent.AgentPlanStepExecutionResult;
 import com.job.agent.tool.registry.AgentToolSchemaRegistry;
 import com.job.agent.model.observability.AgentObservationRecord;
 import com.job.agent.model.observability.AgentObservationService;
 import com.job.common.agent.tool.AgentToolSchema;
 import com.job.common.entity.agent.AgentPlan;
-import com.job.enums.AgentObservationEventType;
-import com.job.enums.AgentObservationStatus;
-import com.job.enums.AgentPlanStepStatus;
-import com.job.enums.AgentToolSideEffectType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -22,7 +19,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * 功能: 计划补偿编排器（任务 G9，进程内 Saga 的补偿半边）。
+ * 功能: 计划补偿编排器。
  *
  * 设计说明:
  * 1. 触发时机：计划终失败（Replan 也救不了）时，由 Executor 调用；

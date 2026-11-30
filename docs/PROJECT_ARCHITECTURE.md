@@ -317,7 +317,7 @@ SSE 行为：`token` 逐字追加、`progress` 更新任务卡片、`done` 校�
 | 新增 Agent 工具 | `tool/impl/XxxTool` + `AgentToolInvoker` 注册 + `agent_tool` 配置；需要业务数据则先在 `port` 定义接口、`integration/agent` 实现 |
 | 新增业务端口 | `com.job.agent.port.XxxPort`（Infra-Ai） + `com.job.bootstrap.integration.agent.xxx.XxxAdapter` |
 | 新增模型供应商 | `ai_model_config` 插一行 + `ai_model_route` 指向它；不支持流式会自动降级为阻塞 |
-| 改提示词 | `ai_prompt_template` / `ai_prompt_version`（无需发版），或 `com.job.agent.role` 的 Assistant 注解 |
+| 改提示词 | `ai_prompt_template` / `ai_prompt_version`（无需发版），或 `com.job.agent.prompt` 的 Assistant 注解 |
 | 新增 HTTP 接口 | `api/front|admin/<域>/XxxController` + `application/<域>/service` |
 | 新增 Mapper | 业务放 `infrastructure/persistence/<域>/mapper`；AI 放 `com.job.agent.persistence.mapper` |
 

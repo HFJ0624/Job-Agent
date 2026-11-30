@@ -1,7 +1,7 @@
 package com.job.agent.tool.registry;
 
 /**
- * 功能: 执行批次被取代异常（任务 J2）。
+ * 功能: 执行批次被取代异常。
  *
  * 说明:
  * 1. 触发条件：步骤回写时发现计划的 execution_epoch 已被其他执行器抢走

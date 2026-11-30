@@ -1,6 +1,7 @@
 package com.job.agent.application.routing;
 
-import com.job.agent.application.task.AgentTaskService;
+import com.job.agent.routing.ChatRequestRouter;
+import com.job.service.agent.task.AgentTaskService;
 import com.job.agent.scenario.jobsearch.JobSearchReactEntry;
 import com.job.agent.scenario.jobseek.entry.JobSeekReactEntry;
 import com.job.agent.scenario.resume.ResumeReactEntry;

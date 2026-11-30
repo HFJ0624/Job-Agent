@@ -1,5 +1,6 @@
 package com.job.agent.model;
 
+import com.job.properties.AiGatewayProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

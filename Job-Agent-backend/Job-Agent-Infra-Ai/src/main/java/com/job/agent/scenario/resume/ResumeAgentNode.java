@@ -5,7 +5,7 @@ import com.job.agent.core.react.AgentDefinition;
 import com.job.agent.core.react.AgentRunContext;
 import com.job.agent.core.react.AgentRunExecutionHooks;
 import com.job.agent.core.react.ReActRunner;
-import com.job.agent.persistence.AgentRunService;
+import com.job.service.agent.chat.impl.AgentRunService;
 import com.job.agent.model.turn.AiChatMessage;
 import com.job.agent.model.turn.AiToolSpec;
 import com.job.common.entity.agent.AgentRun;

@@ -1,8 +1,9 @@
 package com.job.agent.application.chat;
 
-import com.job.agent.model.gateway.TokenConsumer;
-import com.job.agent.model.gateway.AiModelGatewayService;
+import com.job.service.agent.gateway.TokenConsumer;
+import com.job.service.agent.gateway.AiModelGatewayService;
 import com.job.enums.AiModelTier;
+import com.job.service.agent.chat.impl.AgentReplyStreamService;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;

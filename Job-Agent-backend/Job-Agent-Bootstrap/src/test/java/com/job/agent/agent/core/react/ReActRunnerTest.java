@@ -6,7 +6,7 @@ import com.job.agent.model.turn.AiChatTurnRequest;
 import com.job.agent.model.turn.AiChatTurnResponse;
 import com.job.agent.model.turn.AiToolCall;
 import com.job.agent.model.turn.AiToolSpec;
-import com.job.agent.model.gateway.AiModelGatewayService;
+import com.job.service.agent.gateway.AiModelGatewayService;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

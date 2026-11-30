@@ -1,6 +1,7 @@
 package com.job.agent.scenario.resume;
 
-import com.job.bootstrap.application.resume.service.JobResumeService;
+import com.job.bootstrap.adapter.resume.ResumeAdapter;
+import com.job.bootstrap.service.resume.JobResumeService;
 import com.job.common.entity.resume.JobResume;
 import org.junit.jupiter.api.Test;
 
@@ -25,7 +26,7 @@ class ResumeSelectionServiceTest {
     private static final Long USER_ID = 100L;
 
     private final JobResumeService resumeService = mock(JobResumeService.class);
-    private final ResumeSelectionService service = new ResumeSelectionService(new com.job.bootstrap.integration.agent.resume.ResumeAdapter(resumeService));
+    private final ResumeSelectionService service = new ResumeSelectionService(new ResumeAdapter(resumeService));
 
     private JobResume resume(Long id, String name, int isDefault) {
         JobResume resume = new JobResume();

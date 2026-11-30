@@ -3,7 +3,7 @@ package com.job.agent.scenario.jobseek.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.job.agent.scenario.jobsearch.SearchConstraints;
 import com.job.agent.scenario.resume.ResumeSelectionService;
-import com.job.agent.application.plan.AgentPlanParameterExtractor;
+import com.job.extractor.AgentPlanParameterExtractor;
 import com.job.agent.port.ResumePort;
 import com.job.agent.port.PreferencePort;
 import com.job.common.entity.resume.JobResume;

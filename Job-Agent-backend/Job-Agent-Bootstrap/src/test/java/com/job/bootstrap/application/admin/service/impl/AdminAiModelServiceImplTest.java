@@ -1,8 +1,9 @@
 package com.job.bootstrap.application.admin.service.impl;
 
-import com.job.agent.persistence.mapper.AiModelCallLogMapper;
-import com.job.agent.persistence.mapper.AiModelConfigMapper;
-import com.job.agent.persistence.mapper.AiModelRouteMapper;
+import com.job.mapper.AiModelCallLogMapper;
+import com.job.mapper.AiModelConfigMapper;
+import com.job.mapper.AiModelRouteMapper;
+import com.job.bootstrap.service.admin.impl.AdminAiModelServiceImpl;
 import com.job.common.dto.ai.AiModelCallLogQueryDTO;
 import com.job.common.dto.ai.AiModelRouteSaveDTO;
 import com.job.common.entity.ai.AiModelConfig;

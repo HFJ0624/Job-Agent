@@ -1,11 +1,10 @@
 package com.job.agent.scenario.jobsearch;
 
-import com.job.agent.tool.registry.AgentToolExecutionResult;
+import com.job.model.agent.AgentToolExecutionResult;
 import com.job.agent.tool.registry.AgentToolInvoker;
 import com.job.agent.core.react.AgentDefinition;
 import com.job.agent.core.react.AgentResult;
 import com.job.agent.core.react.AgentRunContext;
-import com.job.agent.core.react.AgentRunExecutionHooks;
 import com.job.agent.core.react.ReActRunner;
 import com.job.agent.core.react.TerminalToolContract;
 import com.job.agent.model.turn.AiChatMessage;

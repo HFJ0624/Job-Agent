@@ -2,7 +2,7 @@ package com.job.agent.legacy.template;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.job.agent.tool.registry.AgentToolSchemaRegistry;
-import com.job.agent.model.gateway.AiModelGatewayService;
+import com.job.service.agent.gateway.AiModelGatewayService;
 import com.job.enums.AiModelTier;
 import org.junit.jupiter.api.Test;
 

@@ -2,7 +2,8 @@ package com.job.agent.support.compensation;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.job.agent.tool.registry.AgentPlanStepExecutionResult;
+import com.job.enums.CompensationKind;
+import com.job.model.agent.AgentPlanStepExecutionResult;
 import com.job.agent.port.CommunicationCompensationPort;
 import com.job.enums.CommunicationStatus;
 import lombok.RequiredArgsConstructor;
@@ -10,7 +11,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
-import java.util.Date;
 import java.util.List;
 
 /**

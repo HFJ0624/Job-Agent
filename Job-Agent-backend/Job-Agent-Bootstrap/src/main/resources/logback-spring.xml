@@ -96,7 +96,7 @@
       定时任务线程的轮询 SQL 由 SchedulerLogFilter 丢弃，避免刷屏。
     -->
     <appender name="SQL_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
-        <filter class="com.job.bootstrap.config.log.SchedulerLogFilter" />
+        <filter class="com.job.bootstrap.filter.SchedulerLogFilter" />
         <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
             <pattern>${LOG_PATTERN}</pattern>
             <charset>UTF-8</charset>

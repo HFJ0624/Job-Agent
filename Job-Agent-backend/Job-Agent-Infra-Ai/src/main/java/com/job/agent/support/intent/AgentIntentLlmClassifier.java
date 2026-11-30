@@ -2,7 +2,8 @@ package com.job.agent.support.intent;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.job.agent.model.gateway.AiModelGatewayService;
+import com.job.enums.AgentIntentCode;
+import com.job.service.agent.gateway.AiModelGatewayService;
 import com.job.enums.AiModelTier;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

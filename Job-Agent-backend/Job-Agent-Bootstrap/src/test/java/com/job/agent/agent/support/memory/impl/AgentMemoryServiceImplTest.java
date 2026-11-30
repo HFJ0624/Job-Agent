@@ -1,12 +1,13 @@
 package com.job.agent.support.memory.impl;
 
-import com.job.agent.support.memory.AgentMemoryProperties;
-import com.job.agent.persistence.mapper.AgentLongTermMemoryMapper;
-import com.job.agent.persistence.mapper.AgentMemoryHistoryMapper;
+import com.job.properties.AgentMemoryProperties;
+import com.job.mapper.AgentLongTermMemoryMapper;
+import com.job.mapper.AgentMemoryHistoryMapper;
 import com.job.common.entity.agent.AgentLongTermMemory;
 import com.job.common.entity.agent.AgentMemoryHistory;
 import com.job.enums.AgentMemoryStatus;
 import com.job.enums.AgentMemoryType;
+import com.job.service.agent.memory.impl.AgentMemoryServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;

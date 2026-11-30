@@ -1,7 +1,7 @@
 package com.job.agent.support.guardrail.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.job.agent.tool.registry.AgentPlanExecutionResult;
+import com.job.model.agent.AgentPlanExecutionResult;
 import com.job.agent.support.guardrail.AgentGuardrailService;
 import com.job.agent.support.guardrail.HallucinationGuard;
 import com.job.agent.support.guardrail.PiiMasker;

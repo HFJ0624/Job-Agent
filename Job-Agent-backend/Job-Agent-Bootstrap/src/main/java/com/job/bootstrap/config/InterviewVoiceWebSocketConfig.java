@@ -1,8 +1,8 @@
 package com.job.bootstrap.config;
 
-import com.job.bootstrap.application.interview.realtime.InterviewVoiceHandshakeInterceptor;
-import com.job.bootstrap.application.interview.realtime.InterviewVoiceWsHandler;
-import com.job.bootstrap.application.interview.realtime.RealtimeVoiceProperties;
+import com.job.bootstrap.interceptor.InterviewVoiceHandshakeInterceptor;
+import com.job.bootstrap.handler.InterviewVoiceWsHandler;
+import com.job.bootstrap.properties.RealtimeVoiceProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Configuration;

@@ -2,7 +2,7 @@ package com.job.agent.support.rewrite;
 
 import com.job.agent.model.observability.AgentObservationRecord;
 import com.job.agent.model.observability.AgentObservationService;
-import com.job.agent.model.gateway.AiModelGatewayService;
+import com.job.service.agent.gateway.AiModelGatewayService;
 import com.job.enums.AgentObservationEventType;
 import com.job.enums.AiModelTier;
 import org.junit.jupiter.api.BeforeEach;

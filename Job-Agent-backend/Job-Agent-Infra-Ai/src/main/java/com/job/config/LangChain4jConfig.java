@@ -1,6 +1,6 @@
 package com.job.config;
-import com.job.agent.model.gateway.AiModelGatewayService;
 
+import com.job.properties.AiProperties;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.memory.chat.ChatMemoryProvider;
 import dev.langchain4j.memory.chat.MessageWindowChatMemory;

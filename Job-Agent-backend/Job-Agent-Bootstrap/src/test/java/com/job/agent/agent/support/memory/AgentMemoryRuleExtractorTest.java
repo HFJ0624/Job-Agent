@@ -1,6 +1,8 @@
 package com.job.agent.support.memory;
 
 import com.job.enums.AgentMemoryType;
+import com.job.extractor.AgentMemoryRuleExtractor;
+import com.job.model.agent.AgentMemoryCandidate;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

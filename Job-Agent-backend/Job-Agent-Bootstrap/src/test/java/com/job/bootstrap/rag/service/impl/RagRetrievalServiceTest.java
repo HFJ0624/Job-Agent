@@ -1,9 +1,9 @@
-package com.job.bootstrap.application.rag.service.impl;
+package com.job.bootstrap.service.rag.impl;
 
-import com.job.bootstrap.application.rag.config.RagProperties;
-import com.job.bootstrap.application.rag.service.RagEmbeddingService;
-import com.job.bootstrap.application.rag.service.RagKnowledgeService;
-import com.job.bootstrap.application.rag.service.RagVectorStoreService;
+import com.job.bootstrap.properties.RagProperties;
+import com.job.bootstrap.service.rag.RagEmbeddingService;
+import com.job.bootstrap.service.rag.RagKnowledgeService;
+import com.job.bootstrap.service.rag.RagVectorStoreService;
 import com.job.common.vo.rag.RagSearchResultVO;
 import org.junit.jupiter.api.Test;
 

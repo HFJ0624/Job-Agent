@@ -1,7 +1,6 @@
 package com.job.agent.tool.registry;
 
 import com.job.agent.support.guardrail.AgentGuardrailService;
-import com.job.agent.tool.registry.AgentToolSchemaRegistry;
 import com.job.agent.tool.impl.GreetingGenerateTool;
 import com.job.agent.tool.impl.InterviewPrepareTool;
 import com.job.agent.tool.impl.JobMatchTool;
@@ -10,17 +9,18 @@ import com.job.agent.tool.impl.JobSearchTool;
 import com.job.agent.tool.impl.MockInterviewReviewTool;
 import com.job.agent.tool.impl.RagSearchTool;
 import com.job.agent.tool.impl.ResumeAnalyzeTool;
-import com.job.bootstrap.application.admin.service.AdminExternalConnectorService;
+import com.job.bootstrap.adapter.connector.ConnectorAdapter;
+import com.job.bootstrap.service.admin.AdminExternalConnectorService;
 import com.job.common.agent.tool.AgentToolSchema;
 import com.job.enums.AgentToolErrorCode;
 import com.job.exception.AgentToolException;
+import com.job.model.agent.AgentToolExecutionResult;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
@@ -63,7 +63,7 @@ class AgentToolInvokerTest {
             ragSearchTool,
             agentToolSchemaRegistry,
             agentGuardrailService,
-            new com.job.bootstrap.integration.agent.connector.ConnectorAdapter(adminExternalConnectorService)
+            new ConnectorAdapter(adminExternalConnectorService)
     );
 
     @Test

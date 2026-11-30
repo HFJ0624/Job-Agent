@@ -1,5 +1,6 @@
 package com.job.bootstrap.application.job.rule;
 
+import com.job.bootstrap.utils.MatchEvidenceExtractor;
 import com.job.common.entity.position.JobPosition;
 import com.job.common.vo.match.MatchEvidenceVO;
 import org.junit.jupiter.api.Test;

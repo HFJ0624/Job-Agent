@@ -3,7 +3,7 @@ package com.job.agent.legacy.template;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.job.agent.tool.registry.AgentToolSchemaRegistry;
-import com.job.agent.model.gateway.AiModelGatewayService;
+import com.job.service.agent.gateway.AiModelGatewayService;
 import com.job.common.agent.tool.AgentToolParamSchema;
 import com.job.common.agent.tool.AgentToolSchema;
 import com.job.enums.AiModelTier;

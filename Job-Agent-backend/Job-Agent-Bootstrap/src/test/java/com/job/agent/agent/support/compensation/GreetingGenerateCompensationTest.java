@@ -1,10 +1,12 @@
 package com.job.agent.support.compensation;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.job.agent.tool.registry.AgentPlanStepExecutionResult;
-import com.job.agent.tool.registry.AgentToolExecutionResult;
-import com.job.bootstrap.infrastructure.persistence.communication.mapper.JobCommunicationRecordMapper;
-import com.job.bootstrap.application.communication.service.JobCommunicationRecordService;
+import com.job.enums.CompensationKind;
+import com.job.model.agent.AgentPlanStepExecutionResult;
+import com.job.model.agent.AgentToolExecutionResult;
+import com.job.bootstrap.adapter.communication.CommunicationCompensationAdapter;
+import com.job.bootstrap.mapper.communication.JobCommunicationRecordMapper;
+import com.job.bootstrap.service.communication.JobCommunicationRecordService;
 import com.job.common.entity.communication.JobCommunicationRecord;
 import com.job.enums.CommunicationStatus;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,7 +42,7 @@ class GreetingGenerateCompensationTest {
 
     private final GreetingGenerateCompensation action =
             new GreetingGenerateCompensation(objectMapper,
-                    new com.job.bootstrap.integration.agent.communication.CommunicationCompensationAdapter(
+                    new CommunicationCompensationAdapter(
                             communicationMapper, communicationService));
 
     @BeforeEach

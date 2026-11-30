@@ -1,9 +1,10 @@
 package com.job.agent.support.compensation;
 
-import com.job.agent.tool.registry.AgentPlanStepExecutionResult;
+import com.job.enums.CompensationKind;
+import com.job.model.agent.AgentPlanStepExecutionResult;
 
 /**
- * 功能: 不可逆外部动作的补偿占位（任务 G9）。
+ * 功能: 不可逆外部动作的补偿占位。
  *
  * 说明:
  * 1. 邮件、通知这类动作一旦发出就触达外部世界，没有“反向操作”可做；

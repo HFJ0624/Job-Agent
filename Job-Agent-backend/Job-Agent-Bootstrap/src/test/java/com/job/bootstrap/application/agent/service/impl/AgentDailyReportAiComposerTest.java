@@ -1,7 +1,7 @@
 package com.job.bootstrap.application.agent.service.impl;
 
-import com.job.agent.model.gateway.AiModelGatewayService;
-import com.job.bootstrap.application.agent.service.impl.AgentDailyReportAiComposer;
+import com.job.service.agent.gateway.AiModelGatewayService;
+import com.job.bootstrap.service.agent.impl.AgentDailyReportAiComposer;
 import com.job.common.vo.agent.AgentInboxVO;
 import org.junit.jupiter.api.Test;
 

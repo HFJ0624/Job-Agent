@@ -1,11 +1,13 @@
 package com.job.agent.support.context;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.job.agent.context.AgentContextBuilder;
 import com.job.agent.support.guardrail.AgentGuardrailService;
 import com.job.agent.support.guardrail.PiiMasker;
-import com.job.agent.persistence.mapper.AiConversationMapper;
-import com.job.agent.persistence.mapper.AiMessageMapper;
-import com.job.agent.model.gateway.AiModelGatewayService;
+import com.job.mapper.AiConversationMapper;
+import com.job.mapper.AiMessageMapper;
+import com.job.properties.AgentContextProperties;
+import com.job.service.agent.gateway.AiModelGatewayService;
 import com.job.enums.AiModelTier;
 import com.job.common.entity.agent.AiConversation;
 import com.job.common.entity.agent.AiMessage;

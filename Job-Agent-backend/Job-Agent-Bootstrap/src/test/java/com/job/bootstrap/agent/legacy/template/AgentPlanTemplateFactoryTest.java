@@ -1,12 +1,9 @@
 package com.job.agent.legacy.template;
 
-import com.job.agent.support.intent.AgentIntentCode;
+import com.job.enums.AgentIntentCode;
 import com.job.agent.tool.registry.AgentToolSchemaRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
-import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

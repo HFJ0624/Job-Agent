@@ -2,7 +2,7 @@ package com.job.agent.support.rewrite;
 
 import com.job.agent.model.observability.AgentObservationRecord;
 import com.job.agent.model.observability.AgentObservationService;
-import com.job.agent.model.gateway.AiModelGatewayService;
+import com.job.service.agent.gateway.AiModelGatewayService;
 import com.job.enums.AiModelTier;
 import com.job.enums.AgentObservationEventType;
 import com.job.enums.AgentObservationStatus;
@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 功能: 多轮查询改写器（任务 G8）。
+ * 功能: 多轮查询改写器。
  *
  * 解决什么问题:
  * 1. 用户说“那第二个呢”“刚才的匹配度如何”时，消息本身不自包含——意图识别、

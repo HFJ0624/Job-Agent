@@ -1,6 +1,6 @@
 package com.job.agent.support.guardrail;
 
-import com.job.agent.tool.registry.AgentPlanExecutionResult;
+import com.job.model.agent.AgentPlanExecutionResult;
 import com.job.common.agent.tool.AgentToolSchema;
 import com.job.common.entity.agent.AgentPlan;
 import com.job.common.entity.agent.AgentPlanStep;

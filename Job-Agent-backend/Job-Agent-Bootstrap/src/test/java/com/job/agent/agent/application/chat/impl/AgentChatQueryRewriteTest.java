@@ -1,30 +1,31 @@
 package com.job.agent.application.chat.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.job.agent.support.context.AgentContextBuilder;
-import com.job.agent.tool.registry.AgentPlanExecutionResult;
+import com.job.agent.context.AgentContextBuilder;
+import com.job.model.agent.AgentPlanExecutionResult;
 import com.job.agent.support.guardrail.AgentGuardrailService;
-import com.job.agent.support.intent.AgentIntentCode;
+import com.job.enums.AgentIntentCode;
 import com.job.agent.support.intent.AgentIntentLlmClassifier;
 import com.job.agent.support.intent.AgentIntentRouter;
-import com.job.agent.support.cache.AgentAnswerCacheService;
+import com.job.service.agent.cache.impl.AgentAnswerCacheService;
 import com.job.agent.scenario.jobsearch.JobSearchReactEntry;
 import com.job.agent.scenario.jobsearch.ReactChatPreparationService;
 import com.job.agent.scenario.jobseek.entry.JobSeekReactEntry;
+import com.job.bootstrap.adapter.rag.RagSearchAdapter;
 import com.job.bootstrap.support.SimpleTransactionManager;
 import com.job.agent.scenario.resume.ResumeReactEntry;
 import com.job.agent.support.rewrite.AgentQueryRewriter;
 import com.job.agent.tool.registry.AgentToolSchemaRegistry;
-import com.job.agent.persistence.mapper.AiConversationMapper;
-import com.job.agent.persistence.mapper.AiMessageMapper;
-import com.job.bootstrap.application.rag.service.RagRetrievalService;
-import com.job.agent.application.chat.AgentMemoryCaptureService;
-import com.job.agent.application.chat.AgentMemoryContextService;
+import com.job.mapper.AiConversationMapper;
+import com.job.mapper.AiMessageMapper;
+import com.job.bootstrap.service.rag.RagRetrievalService;
+import com.job.service.agent.memory.AgentMemoryCaptureService;
+import com.job.service.agent.memory.AgentMemoryContextService;
 import com.job.agent.model.observability.AgentObservationService;
-import com.job.agent.application.chat.AgentPlanExecutorService;
-import com.job.agent.application.chat.AgentPlanningService;
-import com.job.agent.support.trace.AgentTraceService;
-import com.job.agent.model.gateway.AiModelGatewayService;
+import com.job.service.agent.plan.AgentPlanExecutorService;
+import com.job.service.agent.plan.AgentPlanningService;
+import com.job.agent.trace.AgentTraceService;
+import com.job.service.agent.gateway.AiModelGatewayService;
 import com.job.common.entity.agent.AiConversation;
 import com.job.common.entity.agent.AiMessage;
 import com.job.common.vo.agent.AgentChatVO;
@@ -32,6 +33,10 @@ import com.job.common.vo.agent.AgentGuardrailResult;
 import com.job.common.vo.agent.AgentMemoryContextVO;
 import com.job.common.vo.agent.AgentPlanVO;
 import com.job.enums.AiModelTier;
+import com.job.service.agent.chat.impl.AgentChatServiceImpl;
+import com.job.service.agent.chat.impl.AgentReplyStreamService;
+import com.job.service.agent.chat.impl.ConversationService;
+import com.job.agent.routing.ChatRequestRouter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -89,12 +94,12 @@ class AgentChatQueryRewriteTest {
 
     private final AgentChatServiceImpl service = new AgentChatServiceImpl(
             aiConversationMapper, aiMessageMapper,
-                new com.job.agent.application.chat.ConversationService(aiConversationMapper, aiMessageMapper),
-                mock(com.job.agent.application.chat.AgentReplyStreamService.class), aiModelGatewayService, agentTraceService,
-            new com.job.bootstrap.integration.agent.rag.RagSearchAdapter(ragRetrievalService), agentIntentRouter, agentIntentLlmClassifier, agentPlanningService,
+                new ConversationService(aiConversationMapper, aiMessageMapper),
+                mock(AgentReplyStreamService.class), aiModelGatewayService, agentTraceService,
+            new RagSearchAdapter(ragRetrievalService), agentIntentRouter, agentIntentLlmClassifier, agentPlanningService,
             agentPlanExecutorService, agentMemoryCaptureService, agentMemoryContextService,
             agentToolSchemaRegistry, agentGuardrailService, agentContextBuilder, queryRewriter,
-            answerCacheService, jobSearchReactEntry, reactChatPreparationService, jobSeekReactEntry, resumeReactEntry, mock(com.job.agent.application.routing.ChatRequestRouter.class), objectMapper, new SimpleTransactionManager());
+            answerCacheService, jobSearchReactEntry, reactChatPreparationService, jobSeekReactEntry, resumeReactEntry, mock(ChatRequestRouter.class), objectMapper, new SimpleTransactionManager());
 
     @BeforeEach
     void setUp() {

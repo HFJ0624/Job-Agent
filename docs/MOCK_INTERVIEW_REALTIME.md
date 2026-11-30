@@ -297,7 +297,7 @@ public class InterviewSessionState {
 package com.job.bootstrap.application.interview.realtime;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.job.bootstrap.infrastructure.persistence.interview.mapper.MockInterviewQuestionMapper;
+import com.job.bootstrap.mapper.interview.MockInterviewQuestionMapper;
 import com.job.common.entity.interview.MockInterviewQuestion;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -562,7 +562,7 @@ public class VolcanoTtsClient {
 ```java
 package com.job.bootstrap.application.interview.realtime;
 
-import com.job.agent.model.gateway.AiModelGatewayService;
+import com.job.service.agent.gateway.AiModelGatewayService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -571,7 +571,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -720,7 +719,7 @@ package com.job.bootstrap.application.interview.realtime;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.job.agent.model.gateway.AiModelGatewayService;
+import com.job.service.agent.gateway.AiModelGatewayService;
 import com.job.bootstrap.infrastructure.persistence.interview.mapper.MockInterviewTurnMapper;
 import com.job.common.entity.interview.MockInterviewTurn;
 import lombok.RequiredArgsConstructor;
@@ -883,7 +882,7 @@ package com.job.bootstrap.application.interview.realtime;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.job.bootstrap.application.user.service.SpeechRecognitionService;
+import com.job.bootstrap.service.user.SpeechRecognitionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -1106,7 +1105,7 @@ public class WebSocketConfig implements WebSocketConfigurer {
 package com.job.bootstrap.application.interview.realtime;
 
 import cn.dev33.satoken.stp.StpUtil;
-import com.job.bootstrap.application.interview.service.MockInterviewService;
+import com.job.bootstrap.service.interview.MockInterviewService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.server.ServerHttpRequest;
 import org.springframework.http.server.ServerHttpResponse;
@@ -1161,10 +1160,10 @@ public class InterviewWsHandshakeInterceptor implements HandshakeInterceptor {
 REST 入口（开始会话 + 结束兜底）：
 
 ```java
-package com.job.bootstrap.api.front.interview;
+package com.job.bootstrap.controller.front.interview;
 
 import com.job.bootstrap.application.interview.realtime.InterviewRealtimeProperties;
-import com.job.bootstrap.application.interview.service.MockInterviewService;
+import com.job.bootstrap.service.interview.MockInterviewService;
 import com.job.common.dto.interview.AiInterviewStartDTO;
 import com.job.common.entity.base.Result;
 import com.job.common.entity.base.ResultCodeEnum;

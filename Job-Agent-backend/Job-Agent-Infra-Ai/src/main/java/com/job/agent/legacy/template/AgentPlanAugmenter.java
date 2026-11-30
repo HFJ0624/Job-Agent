@@ -3,7 +3,7 @@ package com.job.agent.legacy.template;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.job.agent.tool.registry.AgentToolSchemaRegistry;
-import com.job.agent.model.gateway.AiModelGatewayService;
+import com.job.service.agent.gateway.AiModelGatewayService;
 import com.job.common.agent.tool.AgentToolParamSchema;
 import com.job.common.agent.tool.AgentToolSchema;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +19,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * 功能: 计划 LLM 补步器（任务5 阶段三）。
+ * 功能: 计划 LLM 补步器。
  *
  * 设计说明:
  * 1. 在“模板主干”之外，让 LLM 基于用户目标补充少量额外步骤，形成混合计划。

@@ -1,7 +1,7 @@
 package com.job.agent.scenario.jobsearch;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.job.agent.tool.registry.AgentToolExecutionResult;
+import com.job.model.agent.AgentToolExecutionResult;
 import com.job.agent.tool.registry.AgentToolInvoker;
 import com.job.agent.core.react.AgentResult;
 import com.job.agent.core.react.ReActRunner;
@@ -9,7 +9,7 @@ import com.job.agent.core.react.TerminalToolContract;
 import com.job.agent.model.turn.AiChatTurnResponse;
 import com.job.agent.model.turn.AiChatTurnRequest;
 import com.job.agent.model.turn.AiToolCall;
-import com.job.agent.model.gateway.AiModelGatewayService;
+import com.job.service.agent.gateway.AiModelGatewayService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;

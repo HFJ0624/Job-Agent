@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 功能: SSE（Server-Sent Events）流式解析器（任务 G5）。
+ * 功能: SSE（Server-Sent Events）流式解析器。
  *
  * 设计说明:
  * 1. 只负责“字节流 → data 事件负载”的纯逻辑解析：不碰网络、不碰 JSON，便于完整单测。

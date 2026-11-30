@@ -4,7 +4,7 @@ package com.job.agent.tool.impl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.job.common.agent.AgentRuntimeContext;
 import com.job.agent.tool.registry.AgentToolGuard;
-import com.job.agent.support.trace.AgentTraceService;
+import com.job.agent.trace.AgentTraceService;
 import com.job.agent.port.JobRecommendPort;
 import com.job.common.dto.preference.JobRecommendQueryDTO;
 import com.job.common.agent.tool.AgentToolSchema;

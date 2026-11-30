@@ -1,6 +1,7 @@
 package com.job.agent.tool.impl.resolver;
 
 import com.job.common.entity.resume.JobResume;
+import com.job.model.agent.AgentEntityResolveResult;
 
 /**
  * 功能: Agent 工具实体解析端口（Infra-Ai 定义，Bootstrap 实现）。

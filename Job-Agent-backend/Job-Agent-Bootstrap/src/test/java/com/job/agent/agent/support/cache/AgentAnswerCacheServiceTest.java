@@ -1,9 +1,13 @@
 package com.job.agent.support.cache;
 
 import com.job.agent.model.observability.AgentObservationRecord;
-import com.job.bootstrap.application.rag.service.RagEmbeddingService;
+import com.job.bootstrap.adapter.rag.EmbeddingAdapter;
+import com.job.bootstrap.service.rag.RagEmbeddingService;
 import com.job.agent.model.observability.AgentObservationService;
 import com.job.enums.AgentObservationEventType;
+import com.job.properties.AgentCacheProperties;
+import com.job.service.agent.cache.impl.AgentAnswerCacheService;
+import com.job.service.agent.cache.impl.InMemorySemanticCacheStore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -12,7 +16,6 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -49,7 +52,7 @@ class AgentAnswerCacheServiceTest {
         properties.setTtlMinutes(30);
         service = new AgentAnswerCacheService(
                 properties, new InMemorySemanticCacheStore(properties),
-                new com.job.bootstrap.integration.agent.rag.EmbeddingAdapter(embeddingService), observationService);
+                new EmbeddingAdapter(embeddingService), observationService);
         // 同一文本 → 同一向量（确定性），不同文本 → 不同向量
         when(embeddingService.embed(anyString())).thenAnswer(invocation -> {
             String text = invocation.getArgument(0);

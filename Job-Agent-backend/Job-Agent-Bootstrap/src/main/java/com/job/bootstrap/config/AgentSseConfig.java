@@ -7,7 +7,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import java.util.concurrent.Executor;
 
 /**
- * 功能: SSE 流式对话异步执行器配置（任务 G5）。
+ * 功能: SSE 流式对话异步执行器配置。
  *
  * 设计说明:
  * 1. 流式对话期间不能占用 Tomcat 请求线程（一个连接可能挂数分钟），必须异步执行主链路；

@@ -1,7 +1,7 @@
 package com.job.agent.scenario.jobsearch;
 
-import com.job.agent.persistence.mapper.AiConversationMapper;
-import com.job.agent.persistence.mapper.AiMessageMapper;
+import com.job.mapper.AiConversationMapper;
+import com.job.mapper.AiMessageMapper;
 import com.job.common.entity.agent.AiConversation;
 import com.job.common.entity.agent.AiMessage;
 import lombok.extern.slf4j.Slf4j;

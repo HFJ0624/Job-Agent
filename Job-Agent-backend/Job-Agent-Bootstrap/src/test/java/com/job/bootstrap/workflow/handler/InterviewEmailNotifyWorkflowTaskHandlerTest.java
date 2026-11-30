@@ -1,10 +1,11 @@
 package com.job.bootstrap.application.workflow.handler;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.job.bootstrap.infrastructure.persistence.jobapply.mapper.JobApplicationRecordMapper;
-import com.job.bootstrap.infrastructure.persistence.user.mapper.JobUserMapper;
-import com.job.bootstrap.application.communication.service.JobMailSenderService;
-import com.job.bootstrap.application.workflow.service.WorkflowTaskProgressService;
+import com.job.bootstrap.handler.InterviewEmailNotifyWorkflowTaskHandler;
+import com.job.bootstrap.mapper.job.JobApplicationRecordMapper;
+import com.job.bootstrap.mapper.user.JobUserMapper;
+import com.job.bootstrap.service.communication.JobMailSenderService;
+import com.job.bootstrap.service.workflow.WorkflowTaskProgressService;
 import com.job.common.entity.application.JobApplicationRecord;
 import com.job.common.entity.user.JobUser;
 import com.job.common.entity.workflow.WorkflowTask;

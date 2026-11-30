@@ -5,7 +5,7 @@ import com.job.agent.scenario.jobseek.model.JobCandidateArtifactCodec;
 import com.job.agent.scenario.jobsearch.JobCandidates;
 import com.job.agent.scenario.match.MatchReport;
 import com.job.agent.scenario.resume.ResumeProfile;
-import com.job.agent.persistence.AgentArtifactService;
+import com.job.service.agent.chat.impl.AgentArtifactService;
 import com.job.common.entity.agent.AgentArtifact;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

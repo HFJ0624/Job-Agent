@@ -1,7 +1,6 @@
 package com.job.agent.core.react;
 
 import com.job.agent.model.turn.AiToolSpec;
-import com.job.agent.model.turn.AiToolCall;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;

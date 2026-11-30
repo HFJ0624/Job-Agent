@@ -1,5 +1,6 @@
 package com.job.bootstrap.application.workflow;
 
+import com.job.bootstrap.utils.WorkflowTaskStateMachine;
 import com.job.enums.WorkflowTaskStatus;
 import org.junit.jupiter.api.Test;
 

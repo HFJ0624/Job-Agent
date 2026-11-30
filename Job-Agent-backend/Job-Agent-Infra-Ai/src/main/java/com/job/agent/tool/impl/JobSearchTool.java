@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.job.common.agent.AgentRuntimeContext;
 import com.job.agent.tool.registry.AgentToolGuard;
-import com.job.agent.support.trace.AgentTraceService;
+import com.job.agent.trace.AgentTraceService;
 import com.job.agent.port.JobSearchPort;
 import com.job.common.agent.tool.AgentToolSchema;
 import com.job.common.entity.position.JobPosition;

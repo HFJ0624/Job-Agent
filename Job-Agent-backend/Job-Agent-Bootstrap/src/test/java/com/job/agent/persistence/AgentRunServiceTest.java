@@ -1,9 +1,10 @@
 package com.job.agent.persistence;
 
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
-import com.job.agent.persistence.mapper.AgentRunMapper;
+import com.job.mapper.AgentRunMapper;
 import com.job.common.entity.agent.AgentRun;
 import com.job.enums.AgentRunStatus;
+import com.job.service.agent.chat.impl.AgentRunService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;

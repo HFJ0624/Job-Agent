@@ -1,8 +1,9 @@
 package com.job.agent.application.plan;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.job.agent.model.gateway.AiModelGatewayService;
+import com.job.service.agent.gateway.AiModelGatewayService;
 import com.job.enums.AiModelTier;
+import com.job.extractor.AgentPlanParamLlmExtractor;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;

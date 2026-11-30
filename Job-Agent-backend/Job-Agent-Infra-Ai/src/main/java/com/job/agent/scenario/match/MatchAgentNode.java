@@ -7,7 +7,7 @@ import com.job.agent.core.react.AgentRunExecutionHooks;
 import com.job.agent.core.react.ReActRunner;
 import com.job.agent.scenario.resume.ResumeProfile;
 import com.job.agent.scenario.resume.ResumeSections;
-import com.job.agent.persistence.AgentRunService;
+import com.job.service.agent.chat.impl.AgentRunService;
 import com.job.agent.scenario.jobsearch.JobCandidates;
 import com.job.agent.scenario.jobsearch.SearchConstraints;
 import com.job.agent.model.turn.AiChatMessage;
