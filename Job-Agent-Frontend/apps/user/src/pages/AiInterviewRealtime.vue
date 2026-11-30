@@ -18,7 +18,7 @@ const resumeId = ref("");
 const starting = ref(false);
 const started = ref(false);
 
-const { connected, state, level, transcript, lastEvent, eventLog, error, micOn, start, stopMic, resumeMic, greet, interrupt, end } =
+const { connected, state, level, transcript, userText, lastEvent, eventLog, error, micOn, audioFrames, start, stopMic, resumeMic, greet, interrupt, end } =
   useVoiceInterview();
 
 const avatarState = computed<"idle" | "speaking" | "listening" | "thinking">(() => {
@@ -64,6 +64,7 @@ function finish() {
   end();
   started.value = false;
   transcript.value = "";
+  userText.value = "";
   ElMessage.info("本次面试已结束");
 }
 </script>
@@ -103,8 +104,11 @@ function finish() {
       <p class="status">{{ statusText }}</p>
 
       <article class="subtitle-card">
-        <p v-if="transcript">{{ transcript }}</p>
-        <p v-else class="placeholder">请先对面试官说「开始面试」，它会回应并开始提问</p>
+        <p v-if="!transcript && !userText" class="placeholder">正在接通面试官，它会先开口请你自我介绍…</p>
+        <template v-else>
+          <p v-if="transcript" class="line-ai"><span class="who">面试官</span>{{ transcript }}</p>
+          <p v-if="userText" class="line-user"><span class="who">你</span>{{ userText }}</p>
+        </template>
       </article>
 
       <el-alert v-if="error" :title="error" type="error" show-icon :closable="false" class="alert" />
@@ -112,12 +116,14 @@ function finish() {
       <div class="controls">
         <el-button v-if="micOn" @click="stopMic">暂停说话</el-button>
         <el-button v-else type="primary" @click="resumeMic">继续说话</el-button>
-        <!-- 2.0 协议：开口说话即可触发，无需按钮 -->
+        <el-button @click="greet">让面试官开口</el-button>
         <el-button type="warning" plain @click="interrupt">打断</el-button>
         <el-button type="danger" plain @click="finish">结束面试</el-button>
       </div>
 
-      <p class="debug">连接：{{ connected ? "已建立" : "已断开" }} · 最近事件：{{ lastEvent || "无" }}</p>
+      <p class="debug">
+        连接：{{ connected ? "已建立" : "已断开" }} · 音频帧：{{ audioFrames }} · 最近事件：{{ lastEvent || "无" }}
+      </p>
       <p class="debug">事件轨迹：{{ eventLog.join(" → ") || "无" }}</p>
     </section>
   </div>
@@ -191,9 +197,9 @@ function finish() {
 .subtitle-card {
   width: 100%;
   min-height: 120px;
-  display: grid;
-  place-items: center;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   font-size: 18px;
   line-height: 1.7;
   color: #111827;
@@ -202,6 +208,40 @@ function finish() {
 .placeholder {
   color: #9aa3b2;
   font-size: 14px;
+}
+
+.subtitle-card p {
+  margin: 6px 0;
+  text-align: left;
+}
+
+.who {
+  display: inline-block;
+  min-width: 52px;
+  margin-right: 10px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.line-ai {
+  color: #111827;
+}
+
+.line-ai .who {
+  background: #eef4ff;
+  color: #2563eb;
+}
+
+.line-user {
+  color: #6b7280;
+  font-size: 15px;
+}
+
+.line-user .who {
+  background: #f3f4f6;
+  color: #6b7280;
 }
 
 .controls {
