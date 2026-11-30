@@ -73,10 +73,17 @@ public class RealtimeVoiceClient {
                         .connectTimeout(Duration.ofSeconds(5))
                         .buildAsync(URI.create(properties.getEndpoint()), this)
                         .join();
-                sendEvent(1, "{}".getBytes(), false, null);
+                // 实测（日志 expected=36）：V1 帧就是 头(4B)+bodySize+gzip(JSON)，
+                // event 与 session_id 必须放 JSON 里，不能作为帧字段
+                Map<String, Object> connectionBody = new LinkedHashMap<>();
+                connectionBody.put("event", 1);
+                sendEvent(1, objectMapper.writeValueAsBytes(connectionBody), false, null);
                 InterviewLog.event(null, "voice_start_connection_sent");
                 Thread.sleep(300);
-                sendEvent(100, objectMapper.writeValueAsBytes(sessionConfig()), false, sessionId);
+                Map<String, Object> sessionBody = sessionConfig();
+                sessionBody.put("event", 100);
+                sessionBody.put("session_id", sessionId);
+                sendEvent(100, objectMapper.writeValueAsBytes(sessionBody), false, null);
                 InterviewLog.event(null, "voice_start_session_sent");
             } catch (Exception exception) {
                 InterviewLog.error(null, "voice_connect_failed", exception);
@@ -147,13 +154,14 @@ public class RealtimeVoiceClient {
                 // 实测：用 0x11（4 字节头）时服务端会把 event 当 body 长度，报
                 // "declared body size does not match actual body size"。
                 frame.write(new byte[]{
-                        0x12,
+                        0x11,
                         (byte) (((audio ? CLIENT_AUDIO_ONLY_REQUEST : CLIENT_FULL_REQUEST) << 4)),
                         (byte) (((audio ? NO_SERIALIZATION : JSON) << 4) | GZIP),
                         0x00
                 }, 0, 4);
-                frame.write(intBytes(event), 0, 4);
-                if (sessionIdValue != null) {
+                if (audio) {
+                    // 音频帧：seq + sessionId + size + payload（官方 demo 同构）
+                    frame.write(intBytes(event), 0, 4);
                     byte[] idBytes = sessionIdValue.getBytes();
                     frame.write(intBytes(idBytes.length), 0, 4);
                     frame.write(idBytes, 0, idBytes.length);
