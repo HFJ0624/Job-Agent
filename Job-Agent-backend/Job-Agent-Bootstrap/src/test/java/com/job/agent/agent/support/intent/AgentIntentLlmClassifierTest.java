@@ -1,6 +1,7 @@
 package com.job.agent.support.intent;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.job.agent.routing.AgentIntentLlmClassifier;
 import com.job.enums.AgentIntentCode;
 import com.job.service.agent.gateway.AiModelGatewayService;
 import com.job.enums.AiModelTier;

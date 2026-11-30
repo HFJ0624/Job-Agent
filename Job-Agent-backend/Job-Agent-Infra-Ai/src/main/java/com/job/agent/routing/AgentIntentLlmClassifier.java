@@ -1,4 +1,4 @@
-package com.job.agent.support.intent;
+package com.job.agent.routing;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;

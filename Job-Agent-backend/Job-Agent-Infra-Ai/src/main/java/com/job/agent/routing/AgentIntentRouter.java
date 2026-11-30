@@ -1,4 +1,4 @@
-package com.job.agent.support.intent;
+package com.job.agent.routing;
 
 import com.job.enums.AgentIntentCode;
 import org.springframework.stereotype.Component;

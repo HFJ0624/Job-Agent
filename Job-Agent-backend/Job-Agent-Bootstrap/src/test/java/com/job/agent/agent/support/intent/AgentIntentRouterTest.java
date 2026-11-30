@@ -1,5 +1,6 @@
 package com.job.agent.support.intent;
 
+import com.job.agent.routing.AgentIntentRouter;
 import com.job.enums.AgentIntentCode;
 import org.junit.jupiter.api.Test;
 

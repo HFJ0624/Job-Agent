@@ -1,5 +1,6 @@
 package com.job.agent.support.rewrite;
 
+import com.job.agent.context.rewrite.AgentQueryRewriter;
 import com.job.agent.model.observability.AgentObservationRecord;
 import com.job.agent.model.observability.AgentObservationService;
 import com.job.service.agent.gateway.AiModelGatewayService;
