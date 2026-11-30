@@ -143,8 +143,11 @@ public class RealtimeVoiceClient {
                     return;
                 }
                 ByteArrayOutputStream frame = new ByteArrayOutputStream();
+                // V1 协议头是 8 字节：0x12 表示头长 2（前 4 字节 + 4 字节 event 扩展头）。
+                // 实测：用 0x11（4 字节头）时服务端会把 event 当 body 长度，报
+                // "declared body size does not match actual body size"。
                 frame.write(new byte[]{
-                        0x11,
+                        0x12,
                         (byte) (((audio ? CLIENT_AUDIO_ONLY_REQUEST : CLIENT_FULL_REQUEST) << 4)),
                         (byte) (((audio ? NO_SERIALIZATION : JSON) << 4) | GZIP),
                         0x00
@@ -185,7 +188,8 @@ public class RealtimeVoiceClient {
                     return;
                 }
                 int messageType = (message[1] >> 4) & 0x0f;
-                int offset = 4;
+                // 头长 = 低 4 位 * 4 字节；V1 下行通常 4 字节头，兼容 8 字节
+                int offset = (message[0] & 0x0f) * 4;
                 if (messageType == SERVER_ACK) {
                     // ACK: seq(4) + size(4) + payload(音频)
                     if (message.length < offset + 8) {
