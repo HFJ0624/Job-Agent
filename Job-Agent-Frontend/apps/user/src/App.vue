@@ -37,6 +37,7 @@ async function handleLogout() {
         <RouterLink to="/application">求职进度</RouterLink>
         <RouterLink to="/communication">沟通记录</RouterLink>
         <RouterLink to="/ai-interview">AI 面试</RouterLink>
+        <RouterLink to="/ai-interview-realtime">实时面试</RouterLink>
       </nav>
 
       <div class="top-actions">

@@ -2,12 +2,12 @@ package com.job.bootstrap.decision;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.job.bootstrap.mapper.JobApplyDecisionRecordMapper;
-import com.job.bootstrap.service.AiModelGatewayService;
-import com.job.bootstrap.service.JobMatchService;
-import com.job.bootstrap.service.JobPositionService;
-import com.job.bootstrap.service.JobResumeService;
-import com.job.bootstrap.service.impl.JobApplyDecisionServiceImpl;
+import com.job.bootstrap.mapper.job.JobApplyDecisionRecordMapper;
+import com.job.service.agent.gateway.AiModelGatewayService;
+import com.job.bootstrap.service.job.JobMatchService;
+import com.job.bootstrap.service.job.JobPositionService;
+import com.job.bootstrap.service.resume.JobResumeService;
+import com.job.bootstrap.service.jobapply.impl.JobApplyDecisionServiceImpl;
 import com.job.common.entity.decision.JobApplyDecisionRecord;
 import com.job.common.entity.position.JobPosition;
 import com.job.common.entity.resume.JobResume;

@@ -16,6 +16,12 @@ export default defineConfig({
       "/front": {
         target: "http://localhost:8500",
         changeOrigin: true
+      },
+      // 面试实时通道：WebSocket 必须显式开启 ws
+      "/ws": {
+        target: "ws://localhost:8500",
+        ws: true,
+        changeOrigin: true
       }
     }
   }

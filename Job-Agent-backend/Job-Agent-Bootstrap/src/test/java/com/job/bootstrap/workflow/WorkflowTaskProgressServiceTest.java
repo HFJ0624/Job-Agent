@@ -1,8 +1,8 @@
-package com.job.bootstrap.workflow;
+package com.job.bootstrap.application.workflow;
 
-import com.job.bootstrap.mapper.WorkflowTaskLogMapper;
-import com.job.bootstrap.mapper.WorkflowTaskMapper;
-import com.job.bootstrap.service.impl.WorkflowTaskProgressServiceImpl;
+import com.job.bootstrap.mapper.workflow.WorkflowTaskLogMapper;
+import com.job.bootstrap.mapper.workflow.WorkflowTaskMapper;
+import com.job.bootstrap.service.workflow.impl.WorkflowTaskProgressServiceImpl;
 import com.job.common.entity.workflow.WorkflowTask;
 import com.job.common.entity.workflow.WorkflowTaskLog;
 import org.junit.jupiter.api.Test;

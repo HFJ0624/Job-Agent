@@ -1,5 +1,6 @@
 package com.job.bootstrap.config;
 
+import com.job.bootstrap.properties.VolcengineAsrProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 

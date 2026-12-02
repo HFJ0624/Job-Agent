@@ -17,6 +17,7 @@ import ApplicationPage from "./pages/ApplicationPage.vue";
 import FollowUpCenterPage from "./pages/FollowUpCenterPage.vue";
 import CommunicationPage from "./pages/CommunicationPage.vue";
 import AiInterviewPage from "./pages/AiInterviewPage.vue";
+import AiInterviewRealtimePage from "./pages/AiInterviewRealtime.vue";
 import WrongQuestionPage from "./pages/WrongQuestionPage.vue";
 import LearningPlanPage from "./pages/LearningPlanPage.vue";
 import AgentInboxPage from "./pages/AgentInboxPage.vue";
@@ -41,6 +42,7 @@ const router = createRouter({
     { path: "/application", name: "application", component: ApplicationPage },
     { path: "/communication", name: "communication", component: CommunicationPage },
     { path: "/ai-interview", name: "ai-interview", component: AiInterviewPage },
+    { path: "/ai-interview-realtime", name: "ai-interview-realtime", component: AiInterviewRealtimePage },
     { path: "/agent-inbox", name: "agent-inbox", component: AgentInboxPage },
     { path: "/agent-actions", name: "agent-actions", component: AgentActionCenterPage },
     { path: "/wrong-questions", name: "wrong-questions", component: WrongQuestionPage },

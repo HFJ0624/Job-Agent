@@ -1326,6 +1326,7 @@ export interface AiModelRouteInfo {
   promptVersionId?: number | null;
   grayPercent?: number;
   abGroup?: string;
+  tier?: string;
   status?: string;
   createTime?: string;
   updateTime?: string;
@@ -1543,4 +1544,52 @@ export interface InterviewQuestionImportResult {
   indexedCount: number;
   failedCount: number;
   warnings: string[];
+}
+
+/** 评测概览（后端 /admin/agent/eval/overview）。 */
+export interface EvalOverviewInfo {
+  datasetId?: number;
+  totalCases?: number;
+  latestRun?: AgentEvalRunInfo;
+  passRate?: number;
+  failCount?: number;
+  lastRunTime?: string;
+  trend: EvalTrendPoint[];
+  failureTop: EvalFailureCategory[];
+}
+
+export interface EvalTrendPoint {
+  runId: number;
+  time?: string;
+  passRate?: number;
+}
+
+export interface EvalFailureCategory {
+  code: string;
+  label: string;
+  count: number;
+  ratio?: number;
+}
+
+/** 单批次报告（后端 /admin/agent/eval/batches/{runId}/report）。 */
+export interface EvalBatchReportInfo {
+  run?: AgentEvalRunInfo;
+  failureCategories: EvalFailureCategory[];
+  cases: AgentEvalResultInfo[];
+  caseTotal: number;
+  /** 逐用例重算指标；未实现时为空，页面回退 run 聚合值。 */
+  metrics?: {
+    passRate?: number;
+    toolAccuracy?: number;
+    paramAccuracy?: number;
+    ragHitRate?: number;
+    answerRate?: number;
+    avgCostTime?: number;
+  };
+  /** 门禁结果；未实现时为空。 */
+  gatePass?: boolean;
+  gateReason?: string;
+  passRateDelta?: number;
+  toolDelta?: number;
+  paramDelta?: number;
 }
